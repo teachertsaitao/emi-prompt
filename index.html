@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>EMI 課堂指令提示</title>
+<meta name="description" content="EMI 課堂英語指令提詞：依上課情境找句子，放大提詞、聽發音、收藏常用句，也能自己新增句子。">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#16294A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EMI 提詞">
+<style>
+@font-face{font-family:"Carlito";font-weight:400;font-display:swap;src:url(/fonts/carlito-400.woff2) format("woff2")}
+@font-face{font-family:"Carlito";font-weight:700;font-display:swap;src:url(/fonts/carlito-700.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:#F2F6FB;--card:#FFFFFF;--alt:#EAF1F9;--ink:#14233F;--soft:#34476B;--mut:#5E6E87;--line:#D9E3F0;--acc:#D9543A;--blue:#2563C9;--teal:#17807E;
+--fb:"Carlito",Calibri,"Microsoft JhengHei","PingFang TC","Noto Sans TC","Noto Sans CJK TC",system-ui,sans-serif;--fh:var(--fb)}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1526;--card:#111E36;--alt:#152542;--ink:#EAF0F8;--soft:#C6D3E6;--mut:#93A6C2;--line:#22365A;--acc:#FF8A6E;--blue:#6FA2F2;--teal:#4FB8B4}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--fb);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body.lock{overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+.mk{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;background:#2563C9;color:#fff;font:700 19px/1 var(--fh);flex:none}
+.mk.any{background:#17807E}.mk.fav{background:#D9543A}
+.ib{display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0;border:0;border-radius:10px;background:transparent;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border:0;border-radius:12px;font-weight:700;font-size:16px}
+.btn svg{width:20px;height:20px}
+.pri{background:#2563C9;color:#fff}
+.dark{background:var(--ink);color:var(--bg)}
+.ln{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.dg{background:transparent;color:var(--acc);padding:0 8px}
+.sl{color:var(--acc);font-weight:700;border-bottom:2px dashed currentColor}
+.empty{padding:36px 16px;text-align:center;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;min-height:56px;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left));background:#16294A;color:#F4F7FB}
+.top .ib:hover{background:rgba(244,247,251,.1)}
+#back{margin-left:-10px}
+#ttl{flex:1;display:flex;align-items:center;gap:10px;margin:0;font:700 21px/1.2 var(--fh);overflow:hidden}
+#ttl span:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#ttl .mk{width:32px;height:32px;font-size:17px}
+</style>
+<header class="top">
+  <button class="ib" id="back" type="button" hidden aria-label="回到全部情境"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="ttl"><span>EMI 課堂指令提示</span></h1>
+  <button class="ib" id="setBtn" type="button" aria-label="設定與備份"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+</header>
+
+<style>
+.band{background:#16294A;color:#F4F7FB;padding:4px max(16px,env(safe-area-inset-right)) 20px max(16px,env(safe-area-inset-left))}
+.in{max-width:760px;margin:0 auto}
+.srch{position:relative}
+.srch>svg{position:absolute;left:14px;top:14px;color:#5E6E87;pointer-events:none}
+#q{width:100%;height:50px;border:0;border-radius:12px;padding:0 48px 0 46px;font-size:17px;background:#F4F7FB;color:#16294A;-webkit-appearance:none;appearance:none}
+#q::-webkit-search-cancel-button{display:none}
+#q::placeholder{color:#8193AD}
+#qx{position:absolute;right:3px;top:3px;color:#5E6E87}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-top:12px}
+.pill{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 16px 0 6px;border:0;border-radius:12px;background:rgba(244,247,251,.12);color:#F4F7FB;font-weight:700;font-size:16px}
+.pill .mk{width:34px;height:34px;font-size:17px}
+.pill em{font-style:normal;font-weight:400;color:#93A6C2}
+.meta{margin:0;font-size:14px;color:#93A6C2}
+.wrap{max-width:1000px;margin:0 auto;padding:4px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+.gh{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin:22px 0 10px;font-size:14px;font-weight:400;color:var(--mut)}
+.gh b{font:700 19px/1.2 var(--fh);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.tile{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:12px 12px 14px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);text-align:left}
+.tile:hover{background:var(--alt)}
+.tile .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.tile .mk{width:32px;height:32px;font-size:17px}
+.tile b{font-size:17px;line-height:1.25}
+.tile small{font-size:13px;line-height:1.3;color:var(--mut)}
+.tile em{font-style:normal;font-size:13px;font-weight:700;color:var(--blue)}
+.addsc{margin-top:18px}
+</style>
+<main>
+<section id="home">
+  <div class="band"><div class="in">
+    <div class="srch">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input id="q" type="search" placeholder="搜尋句子（中文或英文）" autocomplete="off" enterkeyhint="search" aria-label="搜尋句子">
+      <button class="ib" id="qx" type="button" hidden aria-label="清除搜尋"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="hrow">
+      <button class="pill" id="favBtn" type="button"><span class="mk fav" aria-hidden="true">★</span>我的常用句<em id="favN"></em></button>
+      <p class="meta" id="meta"></p>
+    </div>
+  </div></div>
+  <div class="wrap">
+    <div id="grids"></div>
+    <div id="results" hidden></div>
+  </div>
+</section>
+
+<style>
+.sband{background:#16294A;color:#F4F7FB;padding:0 max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left))}
+.sband p{margin:0 0 12px;font-size:15px;color:#C6D3E6}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.gst{background:rgba(244,247,251,.12);color:#F4F7FB}
+.gst[aria-pressed=true]{background:#F4F7FB;color:#16294A}
+.sband .ehint{margin:12px 0 0;font-size:14px;color:#93A6C2}
+.list{list-style:none;max-width:760px;margin:0 auto;padding:0}
+.ph{display:flex;align-items:stretch;background:var(--card);border-bottom:1px solid var(--line)}
+.ph:nth-child(even){background:var(--alt)}
+.ph.hi{animation:hi 1.2s ease-out}
+@keyframes hi{from{background:rgba(37,99,201,.18)}}
+.pb{flex:1;display:flex;flex-direction:column;gap:2px;padding:13px 4px 13px max(16px,env(safe-area-inset-left));border:0;background:transparent;color:var(--ink);text-align:left}
+.en{font-size:19px;line-height:1.35;font-weight:700}
+.zh{font-size:15px;line-height:1.45;color:var(--soft)}
+.nt{font-size:13px;line-height:1.4;color:var(--mut)}
+.tag{font-size:13px;font-weight:700;color:var(--teal)}
+.tl{display:flex;align-items:center;padding-right:max(4px,env(safe-area-inset-right));color:var(--mut)}
+.tl .ib:hover{background:var(--line)}
+.st[aria-pressed=true]{color:var(--acc)}
+.st[aria-pressed=true] svg{fill:currentColor}
+.ed{display:none}
+body.edit .ed{display:flex}
+body.edit .vw{display:none}
+body:not(.can-say) .say{display:none!important}
+.list .empty{background:transparent;border:0}
+.sep{padding:14px max(16px,env(safe-area-inset-left)) 6px;font-size:13px;font-weight:700;color:var(--mut);border-bottom:1px solid var(--line)}
+.sep span{margin-right:6px;color:var(--acc)}
+#results .list{border-top:1px solid var(--line)}
+.addbar{position:sticky;bottom:0;z-index:5;padding:16px max(16px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(to bottom,transparent,var(--bg) 40%)}
+.addbar .btn{display:flex;width:100%;max-width:760px;margin:0 auto}
+</style>
+<section id="scene" hidden>
+  <div class="sband"><div class="in">
+    <p><span id="sen"></span>・<span id="scount"></span></p>
+    <div class="acts">
+      <button class="btn pri" id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></svg>提詞模式</button>
+      <button class="btn gst" id="editBtn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>編輯</button>
+      <button class="btn gst" id="sceneBtn" type="button" hidden>情境設定</button>
+    </div>
+    <p class="ehint" id="ehint" hidden>用箭頭調整順序（有星號的固定在最上面），提詞模式會照這個順序播放；點鉛筆可以改字或刪除。</p>
+  </div></div>
+  <ol class="list" id="list"></ol>
+  <div class="addbar" id="addBar"><button class="btn dark" id="addBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>新增句子</button></div>
+</section>
+</main>
+
+<style>
+.pm{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);background:#0E1C36;color:#F4F7FB}
+.pmt{display:flex;align-items:center;gap:2px;padding:6px max(6px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left))}
+.pmt .lbl{flex:1;font-size:15px;font-weight:700;color:#C6D3E6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmt .ib:hover{background:rgba(244,247,251,.1)}
+.pmt .tx{font:700 17px/1 var(--fb)}
+#pmZh[aria-pressed=false]{color:#5D7090;text-decoration:line-through}
+#pmStar[aria-pressed=true]{color:#FF9A80}
+#pmStar[aria-pressed=true] svg{fill:currentColor}
+.trk{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}
+.trk::-webkit-scrollbar{display:none}
+.sld{flex:0 0 100%;display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,3vh,26px);padding:12px max(24px,env(safe-area-inset-left));overflow-y:auto;text-align:center;scroll-snap-align:center;scroll-snap-stop:always}
+.pen{margin:0;font:700 calc(var(--fs,1)*clamp(30px,min(10.6vw,11vh),80px))/1.16 var(--fb);color:#F4F7FB;overflow-wrap:break-word}
+.sld.l1 .pen{font-size:calc(var(--fs,1)*clamp(26px,min(8.6vw,9.4vh),66px))}
+.sld.l2 .pen{font-size:calc(var(--fs,1)*clamp(22px,min(7vw,8vh),54px))}
+.pzh{margin:0;font-size:calc(var(--fs,1)*clamp(18px,min(4.8vw,5.4vh),32px));line-height:1.4;color:#C6D3E6}
+.pnt{margin:0;font-size:15px;color:#93A6C2}
+.pm.nozh .pzh{display:none}
+.pm .sl{color:#FF9A80}
+.pmb{display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.pmb .btn{min-height:56px;padding:0 16px;background:rgba(244,247,251,.12);color:#F4F7FB}
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px}
+.pos{font-size:14px;color:#93A6C2}
+.bar{width:100%;height:4px;border-radius:2px;background:rgba(244,247,251,.15);overflow:hidden}
+.bar i{display:block;width:0;height:100%;background:#6FA2F2;transition:width .2s}
+</style>
+<div id="pm" class="pm" hidden role="dialog" aria-modal="true" aria-label="提詞模式">
+  <div class="pmt">
+    <span class="lbl" id="pmLbl"></span>
+    <button class="ib tx" id="pmZh" type="button" aria-pressed="true" aria-label="顯示中文">中</button>
+    <button class="ib tx" id="pmMinus" type="button" aria-label="字小一點">A−</button>
+    <button class="ib tx" id="pmPlus" type="button" aria-label="字大一點">A+</button>
+    <button class="ib say" id="pmSay" type="button" aria-label="播放發音"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+    <button class="ib" id="pmStar" type="button" aria-pressed="false" aria-label="加入常用"><svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>
+    <button class="ib" id="pmClose" type="button" aria-label="關閉提詞模式"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="trk" id="trk"></div>
+  <div class="pmb">
+    <button class="btn" id="pmPrev" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一句</button>
+    <div class="mid"><span class="pos" id="pmPos"></span><div class="bar"><i id="pmBar"></i></div></div>
+    <button class="btn" id="pmNext" type="button">下一句<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+
+<style>
+.scrim{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,20,40,.55)}
+.sheet{width:100%;max-width:560px;max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;padding:20px max(16px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink)}
+.sheet:focus{outline:0}
+@media (min-width:700px){.scrim{align-items:center}.sheet{border-radius:18px}}
+.sheet h2{margin:0 0 16px;font:700 24px/1.15 var(--fh)}
+.sheet h3{margin:24px 0 8px;font:700 18px/1.2 var(--fh)}
+.fld{display:block;min-width:0;margin:0 0 14px;padding:0;border:0}
+.fld>span,.fld>legend{display:block;margin-bottom:6px;padding:0;font-size:14px;font-weight:700;color:var(--soft)}
+.fld input:not([type=checkbox]):not([type=range]),.fld textarea,.fld select,.out{width:100%;padding:11px 12px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.fld textarea,.out{min-height:92px;resize:vertical;line-height:1.45}
+input[type=range]{width:100%;height:44px;accent-color:#2563C9}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 12px;font-size:16px}
+.chk input{width:22px;height:22px;accent-color:#2563C9}
+.hint{margin:-6px 0 14px;font-size:13px;line-height:1.5;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px}
+.seg{display:flex;margin-bottom:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;min-height:44px;border:0;background:transparent;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.note{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--alt);font-size:15px;color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:80;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100% - 32px);padding:10px 10px 10px 16px;border:1px solid rgba(244,247,251,.14);border-radius:12px;background:#16294A;color:#F4F7FB;font-size:15px;transform:translateX(-50%);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast button{min-height:40px;padding:0 10px;border:0;background:transparent;color:#FF9A80;font-weight:700}
+</style>
+<div id="scrim" class="scrim" hidden><div id="sheet" class="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<div id="sw-update-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#16294A;color:#F4F7FB;font-size:15px;text-align:center;box-shadow:0 -2px 12px rgba(0,0,0,.2)">
+  <span>🔄 有新版本可用</span>
+  <button onclick="window.location.reload()" style="margin-left:12px;padding:8px 16px;background:#2563C9;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer">立即更新</button>
+  <button onclick="this.parentElement.style.display='none'" style="margin-left:6px;padding:8px 10px;background:transparent;color:rgba(244,247,251,.6);border:none;font-size:14px;cursor:pointer">稍後</button>
+</div>
+
+<script id="defaults" type="application/json">{"version":20261213,"scenes":[{"id":"open","zh":"課前・開場","en":"Before class & opening","mark":"開","kind":"flow","order":10},{"id":"lecture","zh":"講課・轉場","en":"Lecture & transitions","mark":"講","kind":"flow","order":20},{"id":"activity","zh":"活動・影片","en":"Activities & films","mark":"活","kind":"flow","order":30},{"id":"ask","zh":"提問・討論","en":"Asking questions","mark":"問","kind":"flow","order":40},{"id":"respond","zh":"回應學生","en":"Responding to students","mark":"應","kind":"flow","order":50},{"id":"group","zh":"小組討論","en":"Group work","mark":"組","kind":"flow","order":60},{"id":"break","zh":"中間下課","en":"Break time","mark":"休","kind":"flow","order":70},{"id":"pres","zh":"小組報告・開始","en":"Presentations: start","mark":"報","kind":"flow","order":80},{"id":"qa","zh":"小組報告・結束","en":"Presentations: end & Q&A","mark":"答","kind":"flow","order":90},{"id":"feedback","zh":"回饋・肯定","en":"Feedback: praise","mark":"饋","kind":"flow","order":100},{"id":"advice","zh":"回饋・建議","en":"Feedback: suggestions","mark":"議","kind":"flow","order":110},{"id":"bridge","zh":"報告後・我的補充","en":"After presentations: my wrap-up","mark":"補","kind":"flow","order":120},{"id":"wrap","zh":"下課・結尾","en":"Wrapping up","mark":"結","kind":"flow","order":130},{"id":"notice","zh":"公告・提醒","en":"Announcements & reminders","mark":"告","kind":"any","order":140},{"id":"exam","zh":"作業・考試","en":"Assignments & exams","mark":"考","kind":"any","order":150},{"id":"teams","zh":"分組・互評","en":"Groups & peer review","mark":"分","kind":"any","order":160},{"id":"manage","zh":"課堂秩序","en":"Classroom management","mark":"秩","kind":"any","order":170},{"id":"safe","zh":"敏感議題","en":"Sensitive topics","mark":"安","kind":"any","order":180},{"id":"rescue","zh":"救援句","en":"Rescue phrases","mark":"救","kind":"any","order":190}],"phrases":[{"id":"open-546ab9","sid":"open","en":"Good [afternoon], everyone.","zh":"大家［午安］。","note":"","star":true,"order":10},{"id":"open-9a8bfa","sid":"open","en":"Hello, everyone!","zh":"大家好！","note":"","star":false,"order":20},{"id":"open-d505fc","sid":"open","en":"How was your weekend?","zh":"週末過得怎麼樣？","note":"","star":false,"order":30},{"id":"open-367318","sid":"open","en":"Please find a seat. We will start in [two] minutes.","zh":"請找位子坐好，［兩］分鐘後開始上課。","note":"","star":false,"order":40},{"id":"open-502df0","sid":"open","en":"Please check in first. We will start in a few minutes.","zh":"已經到的同學請先點名，我們再等幾分鐘就開始。","note":"","star":false,"order":50},{"id":"open-fe6723","sid":"open","en":"Sorry I'm late. I had a meeting.","zh":"不好意思我遲到了，剛剛在開會。","note":"","star":false,"order":60},{"id":"open-f47dfc","sid":"open","en":"Alright, let's get started.","zh":"好，我們開始上課。","note":"","star":true,"order":70},{"id":"open-e3d679","sid":"open","en":"OK, let's get started with today's class.","zh":"好，我們開始今天的課。","note":"","star":false,"order":80},{"id":"open-8ba41b","sid":"open","en":"Before we begin, there are a few things I need to tell you.","zh":"開始之前，有幾件事要跟大家說。","note":"","star":true,"order":90},{"id":"open-9e9afe","sid":"open","en":"Before we start, I have [two] announcements.","zh":"開始上課前，我有［兩］件事要宣布。","note":"","star":false,"order":100},{"id":"open-b926b3","sid":"open","en":"First, … Second, … Lastly, …","zh":"第一……第二……最後……","note":"宣布好幾件事時，用這三個詞串起來。","star":false,"order":110},{"id":"open-e09e25","sid":"open","en":"Thank you to everyone who shared on the iClass forum.","zh":"謝謝在 iClass 討論區分享想法的同學。","note":"","star":false,"order":120},{"id":"open-4d6a0b","sid":"open","en":"Please check the announcements on iClass.","zh":"請看 iClass 上的公告。","note":"","star":false,"order":130},{"id":"open-fc5781","sid":"open","en":"Let me take attendance.","zh":"我來點名。","note":"","star":false,"order":140},{"id":"open-7e43dd","sid":"open","en":"Before that, let's do roll call.","zh":"在那之前，我們先點名。","note":"","star":false,"order":150},{"id":"open-066144","sid":"open","en":"Last week, we talked about [family and cultural customs].","zh":"上週我們談了［家庭與文化習俗］。","note":"","star":false,"order":160},{"id":"open-91ff5f","sid":"open","en":"Today, we're going to talk about [gender and media].","zh":"今天我們要談［性別與媒體］。","note":"","star":false,"order":170},{"id":"open-2aec8f","sid":"open","en":"Here is our plan for today.","zh":"這是今天的流程。","note":"","star":false,"order":180},{"id":"open-ae7807","sid":"open","en":"First, [two groups] will present. Then, I will share some more ideas.","zh":"首先由［兩組］上台報告，接著我再補充一些內容。","note":"","star":false,"order":190},{"id":"lecture-51caf9","sid":"lecture","en":"Please look at the screen.","zh":"請看螢幕。","note":"","star":false,"order":10},{"id":"lecture-5dcb6a","sid":"lecture","en":"Let's look at this slide.","zh":"我們來看這張投影片。","note":"","star":false,"order":20},{"id":"lecture-76d8a1","sid":"lecture","en":"Now, let's take a look at [some data from Taiwan].","zh":"現在我們來看［台灣的一些數據］。","note":"","star":false,"order":30},{"id":"lecture-eac7e8","sid":"lecture","en":"Let me give you an example.","zh":"我舉個例子。","note":"","star":false,"order":40},{"id":"lecture-ae96a2","sid":"lecture","en":"This part is important.","zh":"這部分很重要。","note":"","star":false,"order":50},{"id":"lecture-d411f0","sid":"lecture","en":"Let me highlight [two] key points.","zh":"我來說［兩］個重點。","note":"","star":false,"order":60},{"id":"lecture-9bf695","sid":"lecture","en":"If you're interested, you can take a look after class.","zh":"有興趣的話，下課後可以再看看。","note":"","star":false,"order":70},{"id":"lecture-2e06e0","sid":"lecture","en":"In other words, …","zh":"換句話說，……","note":"","star":false,"order":80},{"id":"lecture-c0d1e3","sid":"lecture","en":"Let me say that again.","zh":"我再說一次。","note":"","star":false,"order":90},{"id":"lecture-45b2d0","sid":"lecture","en":"Any questions so far?","zh":"到目前為止有沒有問題？","note":"","star":true,"order":100},{"id":"lecture-b7a7ba","sid":"lecture","en":"So far, we have talked about [patriarchy].","zh":"到目前為止，我們談了［父權］。","note":"","star":false,"order":110},{"id":"lecture-70eec2","sid":"lecture","en":"Now, let's move on to the next topic.","zh":"現在進入下一個主題。","note":"","star":true,"order":120},{"id":"lecture-712a91","sid":"lecture","en":"First, let me add something we didn't cover last week: [parental leave].","zh":"我先補充一個上週沒提到的部分：［育嬰假］。","note":"","star":false,"order":130},{"id":"lecture-6243e3","sid":"lecture","en":"We still have some time, so let's move on to the next part.","zh":"今天還有一點時間，我們先往後面的進度走。","note":"","star":false,"order":140},{"id":"lecture-88092b","sid":"lecture","en":"For the rest of today's class, let's finish the part we didn't cover: [dating violence].","zh":"今天剩下的時間，我們來討論之前還沒講完的部分：［約會暴力］。","note":"","star":false,"order":150},{"id":"lecture-958b48","sid":"lecture","en":"So, to sum up, …","zh":"總結一下，……","note":"","star":false,"order":160},{"id":"lecture-0d4efa","sid":"lecture","en":"That's all for my part today.","zh":"我今天的分享就先到這裡。","note":"","star":false,"order":170},{"id":"lecture-772e46","sid":"lecture","en":"I will upload the slides to iClass.","zh":"我會把投影片上傳到 iClass。","note":"","star":false,"order":180},{"id":"activity-973b40","sid":"activity","en":"Now, let's try a small activity.","zh":"現在我們來做個小活動。","note":"","star":false,"order":10},{"id":"activity-336589","sid":"activity","en":"Let's try this together!","zh":"我們一起試試看！","note":"","star":false,"order":20},{"id":"activity-e53541","sid":"activity","en":"Which one do you think is right?","zh":"你覺得哪一個是對的？","note":"","star":false,"order":30},{"id":"activity-1bb833","sid":"activity","en":"Raise your hand if you think it's [A].","zh":"覺得是［A］的請舉手。","note":"","star":false,"order":40},{"id":"activity-b8a329","sid":"activity","en":"This one is a little tricky.","zh":"這題有點難。","note":"","star":false,"order":50},{"id":"activity-5e9f88","sid":"activity","en":"The correct answer is [C].","zh":"正確答案是［C］。","note":"","star":false,"order":60},{"id":"activity-ae2b43","sid":"activity","en":"Raise your hand if you got it right!","zh":"答對的請舉手！","note":"","star":false,"order":70},{"id":"activity-3bbb7a","sid":"activity","en":"Look around. Do you notice anything?","zh":"看看四周，有沒有發現什麼？","note":"","star":false,"order":80},{"id":"activity-04683b","sid":"activity","en":"Can you share one of your categories?","zh":"可以分享一個你的分類嗎？","note":"","star":false,"order":90},{"id":"activity-b3d7d6","sid":"activity","en":"That's all for the lecture part today.","zh":"今天講課的部分先到這裡。","note":"","star":false,"order":100},{"id":"activity-c9731e","sid":"activity","en":"Today, we will watch the [second] movie of this semester.","zh":"今天我們要看這學期的［第二］部電影。","note":"","star":false,"order":110},{"id":"activity-1176a9","sid":"activity","en":"For the rest of today's class, we are going to watch a movie together.","zh":"今天接下來的時間，我們一起看一部電影。","note":"","star":false,"order":120},{"id":"activity-21bb94","sid":"activity","en":"Now, let's continue the movie from last time.","zh":"現在我們繼續看上次的電影。","note":"","star":false,"order":130},{"id":"activity-f13979","sid":"activity","en":"For the rest of the class, we will finish [the movie].","zh":"剩下的時間，我們把［電影］看完。","note":"","star":false,"order":140},{"id":"activity-85d7cd","sid":"activity","en":"While you watch, please think about [gender roles].","zh":"看的時候，請想一想［性別角色］。","note":"","star":false,"order":150},{"id":"activity-f210fa","sid":"activity","en":"Alright then, let's get started!","zh":"好，那我們開始吧！","note":"","star":false,"order":160},{"id":"activity-78425d","sid":"activity","en":"What did you notice in the film?","zh":"你在電影裡注意到什麼？","note":"","star":false,"order":170},{"id":"activity-7fd855","sid":"activity","en":"One midterm question will be about this movie.","zh":"期中考會有一題跟這部電影有關。","note":"","star":false,"order":180},{"id":"ask-cd736b","sid":"ask","en":"What do you think?","zh":"你們覺得呢？","note":"","star":true,"order":10},{"id":"ask-0d880b","sid":"ask","en":"Take a moment to think.","zh":"先想一下。","note":"問完先停 3 到 5 秒，再請人回答。","star":false,"order":20},{"id":"ask-637fa0","sid":"ask","en":"Have you ever [experienced something like this]?","zh":"你有沒有［遇過類似的事］？","note":"","star":false,"order":30},{"id":"ask-a89cd5","sid":"ask","en":"Can you think of an example?","zh":"你想得到例子嗎？","note":"","star":false,"order":40},{"id":"ask-5df06c","sid":"ask","en":"Talk to the person next to you for [two] minutes.","zh":"跟旁邊的同學討論［兩］分鐘。","note":"","star":false,"order":50},{"id":"ask-b6cbdb","sid":"ask","en":"Who would like to share?","zh":"誰想分享？","note":"","star":false,"order":60},{"id":"ask-01dc5a","sid":"ask","en":"There is no right or wrong answer.","zh":"沒有標準答案。","note":"","star":false,"order":70},{"id":"ask-6fa937","sid":"ask","en":"You can answer in simple English.","zh":"用簡單的英文回答就可以。","note":"","star":false,"order":80},{"id":"ask-0fd73b","sid":"ask","en":"You can also use Chinese.","zh":"也可以用中文。","note":"","star":false,"order":90},{"id":"ask-ba5450","sid":"ask","en":"Raise your hand if you [agree].","zh":"［同意］的請舉手。","note":"","star":false,"order":100},{"id":"ask-a87eea","sid":"ask","en":"Can you say more about that?","zh":"可以多說一點嗎？","note":"","star":false,"order":110},{"id":"ask-fc589b","sid":"ask","en":"Why do you think so?","zh":"為什麼你這樣想？","note":"","star":false,"order":120},{"id":"ask-cfb9d5","sid":"ask","en":"Does anyone have a different idea?","zh":"有沒有人有不同的想法？","note":"","star":false,"order":130},{"id":"ask-aa0827","sid":"ask","en":"Let me ask in another way.","zh":"我換個方式問。","note":"","star":false,"order":140},{"id":"ask-a5a41c","sid":"ask","en":"Please leave your thoughts on the iClass forum.","zh":"請把想法留在 iClass 討論區。","note":"","star":false,"order":150},{"id":"ask-831559","sid":"ask","en":"You can answer both questions, or just the one closer to your experience.","zh":"兩題都可以回答，也可以只回答和你經驗比較有關的那一題。","note":"","star":false,"order":160},{"id":"ask-a2141c","sid":"ask","en":"You are also welcome to read your classmates' ideas.","zh":"也歡迎看看同學們不同的想法。","note":"","star":false,"order":170},{"id":"ask-61df3d","sid":"ask","en":"If you have any questions, please leave them in the chat.","zh":"有問題歡迎留在聊天室。","note":"線上課程用。","star":false,"order":180},{"id":"respond-e4351a","sid":"respond","en":"Good point.","zh":"很好的觀點。","note":"","star":true,"order":10},{"id":"respond-3c0bc6","sid":"respond","en":"Thank you for sharing.","zh":"謝謝你的分享。","note":"","star":true,"order":20},{"id":"respond-84bf5f","sid":"respond","en":"Thank you for asking.","zh":"謝謝你提問。","note":"","star":false,"order":30},{"id":"respond-6f529d","sid":"respond","en":"That's interesting.","zh":"這很有意思。","note":"","star":false,"order":40},{"id":"respond-24d30b","sid":"respond","en":"I like that idea.","zh":"我喜歡這個想法。","note":"","star":false,"order":50},{"id":"respond-de04e0","sid":"respond","en":"Exactly.","zh":"沒錯。","note":"","star":false,"order":60},{"id":"respond-a86898","sid":"respond","en":"Good try!","zh":"很好的嘗試！","note":"","star":false,"order":70},{"id":"respond-3a7315","sid":"respond","en":"Sorry, could you say that again?","zh":"不好意思，可以再說一次嗎？","note":"","star":false,"order":80},{"id":"respond-e498ae","sid":"respond","en":"Could you speak a little louder?","zh":"可以大聲一點嗎？","note":"","star":false,"order":90},{"id":"respond-2ee435","sid":"respond","en":"So you mean …, right?","zh":"所以你的意思是……，對嗎？","note":"用簡單英文把學生的話重說一次，全班都能跟上。","star":false,"order":100},{"id":"respond-88e2cd","sid":"respond","en":"Can anyone add to that?","zh":"有人想補充嗎？","note":"","star":false,"order":110},{"id":"respond-988d59","sid":"respond","en":"That's one way to see it.","zh":"這是一種看法。","note":"","star":false,"order":120},{"id":"respond-fedaf0","sid":"respond","en":"Let me add one more thing.","zh":"我再補充一點。","note":"","star":false,"order":130},{"id":"respond-607a53","sid":"respond","en":"Thank you, Dr. [name], for adding that.","zh":"謝謝［某某］博士的補充。","note":"","star":false,"order":140},{"id":"group-6349ae","sid":"group","en":"Please sit with your group.","zh":"請和組員坐在一起。","note":"","star":false,"order":10},{"id":"group-cdf08b","sid":"group","en":"Work in groups of [four].","zh":"［四］人一組。","note":"","star":false,"order":20},{"id":"group-c6202f","sid":"group","en":"Here is your task.","zh":"這是你們的任務。","note":"","star":false,"order":30},{"id":"group-212ff5","sid":"group","en":"Please discuss this question.","zh":"請討論這個問題。","note":"","star":false,"order":40},{"id":"group-9f8864","sid":"group","en":"Please choose one person to take notes.","zh":"請選一位同學做紀錄。","note":"","star":false,"order":50},{"id":"group-aee799","sid":"group","en":"You have [fifteen] minutes.","zh":"你們有［十五］分鐘。","note":"","star":false,"order":60},{"id":"group-8c2933","sid":"group","en":"If you have questions, raise your hand. I will come to you.","zh":"有問題請舉手，我會過去。","note":"","star":false,"order":70},{"id":"group-bf1473","sid":"group","en":"[Five] minutes left.","zh":"還剩［五］分鐘。","note":"","star":false,"order":80},{"id":"group-18a485","sid":"group","en":"One more minute.","zh":"再一分鐘。","note":"","star":false,"order":90},{"id":"group-298b75","sid":"group","en":"Time's up. Please finish your discussion.","zh":"時間到，請結束討論。","note":"","star":true,"order":100},{"id":"group-dff07f","sid":"group","en":"Please choose one person to share your ideas.","zh":"請選一位代表分享你們的想法。","note":"","star":false,"order":110},{"id":"group-723a06","sid":"group","en":"Let's hear from each group.","zh":"我們來聽聽每一組的想法。","note":"","star":false,"order":120},{"id":"group-94fc05","sid":"group","en":"Please move your chairs back.","zh":"請把椅子歸位。","note":"","star":false,"order":130},{"id":"break-cf8e95","sid":"break","en":"Let's take a [ten]-minute break.","zh":"我們休息［十］分鐘。","note":"","star":true,"order":10},{"id":"break-9c1cfd","sid":"break","en":"Let's take a short break. We'll continue in [ten] minutes.","zh":"我們先休息一下，［十］分鐘後繼續。","note":"","star":false,"order":20},{"id":"break-4d7ee2","sid":"break","en":"Let's take a short break after Group [6] finishes.","zh":"等第［6］組報告完，我們再休息一下。","note":"","star":false,"order":30},{"id":"break-133d74","sid":"break","en":"We will skip the break today and finish class early.","zh":"今天不下課，直接上完、提早下課。","note":"","star":false,"order":40},{"id":"break-f22748","sid":"break","en":"Please come back at [5:10].","zh":"請在［5:10］回來。","note":"","star":false,"order":50},{"id":"break-69636c","sid":"break","en":"After the break, we will [start the group presentations].","zh":"休息之後，我們［開始小組報告］。","note":"","star":false,"order":60},{"id":"break-5af9ae","sid":"break","en":"After the break, we will finish the video. Then I will explain the [midterm].","zh":"休息後我們先把影片看完，接著我說明［期中考］。","note":"","star":false,"order":70},{"id":"break-4756a2","sid":"break","en":"Group [7], please set up your slides during the break.","zh":"第［7］組請利用下課時間把簡報準備好。","note":"","star":false,"order":80},{"id":"break-4308f5","sid":"break","en":"Welcome back.","zh":"歡迎回來。","note":"","star":false,"order":90},{"id":"break-ddf96a","sid":"break","en":"Alright, is everyone back?","zh":"好，大家都回來了嗎？","note":"","star":false,"order":100},{"id":"break-587018","sid":"break","en":"Please take your seats.","zh":"請回到座位。","note":"","star":false,"order":110},{"id":"break-1d13ed","sid":"break","en":"OK, everyone, let's continue.","zh":"好，各位，我們繼續。","note":"","star":true,"order":120},{"id":"break-d66b32","sid":"break","en":"Let's start the second session.","zh":"我們開始第二節課。","note":"","star":false,"order":130},{"id":"pres-e2e7f4","sid":"pres","en":"Now it's time for group presentations.","zh":"現在是小組報告時間。","note":"","star":false,"order":10},{"id":"pres-12fbf0","sid":"pres","en":"Now, let's move on to the group presentations.","zh":"接下來我們進行小組報告。","note":"","star":false,"order":20},{"id":"pres-5e06e1","sid":"pres","en":"In a moment, today's groups will come up and present.","zh":"等一下就由今天負責的小組上台報告。","note":"","star":false,"order":30},{"id":"pres-a969c3","sid":"pres","en":"Today, Group [7] and Group [8] will present.","zh":"今天由第［7］組和第［8］組報告。","note":"","star":false,"order":40},{"id":"pres-24f7c5","sid":"pres","en":"Today, we have the last two groups. Let's get started right away.","zh":"今天是最後兩組報告，我們馬上開始。","note":"","star":false,"order":50},{"id":"pres-be81b3","sid":"pres","en":"This week's topic is [gender and education]. Let's welcome Group [1]!","zh":"這週的主題是［性別與教育］，歡迎第［1］組！","note":"","star":false,"order":60},{"id":"pres-896fea","sid":"pres","en":"First, let's welcome Group [7]!","zh":"首先，歡迎第［7］組！","note":"","star":false,"order":70},{"id":"pres-1ac378","sid":"pres","en":"Group [7], are you ready?","zh":"第［7］組準備好了嗎？","note":"","star":true,"order":80},{"id":"pres-ed51c3","sid":"pres","en":"Group [10], your topic is [gender and media culture], right?","zh":"第［10］組，你們的主題是［性別與媒體文化］，對嗎？","note":"","star":false,"order":90},{"id":"pres-5785df","sid":"pres","en":"Please come to the front.","zh":"請到前面來。","note":"","star":false,"order":100},{"id":"pres-b737e8","sid":"pres","en":"Let me check your names.","zh":"讓我確認一下你們的名字。","note":"","star":false,"order":110},{"id":"pres-7ad7d0","sid":"pres","en":"Can everyone see the screen?","zh":"大家都看得到螢幕嗎？","note":"","star":false,"order":120},{"id":"pres-cafeb6","sid":"pres","en":"Is the microphone working?","zh":"麥克風有聲音嗎？","note":"","star":false,"order":130},{"id":"pres-464e7d","sid":"pres","en":"Please introduce your group members first.","zh":"請先介紹組員。","note":"","star":false,"order":140},{"id":"pres-8bc029","sid":"pres","en":"You have about [thirty] minutes.","zh":"你們大約有［三十］分鐘。","note":"","star":false,"order":150},{"id":"pres-df9ca8","sid":"pres","en":"I will tell you when you have [five] minutes left.","zh":"剩［五］分鐘時我會提醒你們。","note":"","star":false,"order":160},{"id":"pres-25dc63","sid":"pres","en":"Everyone else, please listen carefully and take notes.","zh":"其他同學請專心聽，做點筆記。","note":"","star":false,"order":170},{"id":"pres-0b13e1","sid":"pres","en":"Just a quick reminder: please stay quiet and listen to your classmates.","zh":"提醒一下：同學報告時，請保持安靜、專心聽。","note":"","star":false,"order":180},{"id":"pres-1a84d8","sid":"pres","en":"Please think of one question for this group.","zh":"請替這一組想一個問題。","note":"","star":false,"order":190},{"id":"pres-b1d638","sid":"pres","en":"Please remember to fill out the peer review form.","zh":"記得填寫同儕互評表。","note":"","star":false,"order":200},{"id":"pres-52cc0c","sid":"pres","en":"OK, you can start now.","zh":"好，可以開始了。","note":"","star":false,"order":210},{"id":"pres-e66bd0","sid":"pres","en":"Group [7], over to you!","zh":"第［7］組，交給你們了！","note":"","star":false,"order":220},{"id":"qa-bf1473","sid":"qa","en":"[Five] minutes left.","zh":"還剩［五］分鐘。","note":"","star":false,"order":10},{"id":"qa-f81561","sid":"qa","en":"Please start to wrap up.","zh":"請準備收尾。","note":"","star":false,"order":20},{"id":"qa-71dbd7","sid":"qa","en":"Time's up. Please finish your last point.","zh":"時間到，請講完最後一點。","note":"","star":false,"order":30},{"id":"qa-e351e7","sid":"qa","en":"Thank you, Group [7].","zh":"謝謝第［7］組。","note":"","star":true,"order":40},{"id":"qa-3fa1ca","sid":"qa","en":"Let's give them a big hand!","zh":"請給他們熱烈的掌聲！","note":"","star":false,"order":50},{"id":"qa-f0a8c1","sid":"qa","en":"Does anyone have a question for Group [7]?","zh":"有人想問第［7］組問題嗎？","note":"","star":false,"order":60},{"id":"qa-6f6656","sid":"qa","en":"Please say your name before your question.","zh":"提問前請先說名字。","note":"","star":false,"order":70},{"id":"qa-eeca41","sid":"qa","en":"Good question. Group [7], would you like to answer?","zh":"好問題。第［7］組想回答嗎？","note":"","star":false,"order":80},{"id":"qa-f2e052","sid":"qa","en":"Let's take one more question.","zh":"再開放一個問題。","note":"","star":false,"order":90},{"id":"qa-318948","sid":"qa","en":"Thank you. You can go back to your seats.","zh":"謝謝，可以回座位了。","note":"","star":false,"order":100},{"id":"qa-d21c81","sid":"qa","en":"OK, next group, please.","zh":"好，請下一組。","note":"","star":false,"order":110},{"id":"qa-9a0d56","sid":"qa","en":"Let's move on to Group [8].","zh":"我們接著請第［8］組。","note":"","star":false,"order":120},{"id":"qa-cf8ee0","sid":"qa","en":"Let's go on to the next group. I will give my feedback after all the presentations.","zh":"我們先繼續下一組，全部報告完我再一起給回饋。","note":"","star":false,"order":130},{"id":"qa-f14adb","sid":"qa","en":"Please upload your slides to iClass after class.","zh":"下課後請把簡報上傳到 iClass。","note":"","star":false,"order":140},{"id":"feedback-5ab63b","sid":"feedback","en":"Thank you, Group [7]. Your presentation was complete and thoughtful.","zh":"謝謝第［7］組，你們的報告很完整，也很有想法。","note":"","star":false,"order":10},{"id":"feedback-172999","sid":"feedback","en":"Overall, you did a great job.","zh":"整體來說，你們表現得很好。","note":"","star":true,"order":20},{"id":"feedback-5a9507","sid":"feedback","en":"I really liked [your examples].","zh":"我很喜歡［你們舉的例子］。","note":"","star":false,"order":30},{"id":"feedback-faba92","sid":"feedback","en":"You raised many important points.","zh":"你們提到了很多重要的觀點。","note":"","star":false,"order":40},{"id":"feedback-764d38","sid":"feedback","en":"You shared some very inspiring ideas.","zh":"你們分享了很多很有啟發的觀點。","note":"","star":false,"order":50},{"id":"feedback-fc3f40","sid":"feedback","en":"Your ideas were very insightful.","zh":"你們的觀點很有洞見。","note":"","star":false,"order":60},{"id":"feedback-8f9e13","sid":"feedback","en":"You shared a lot of important data.","zh":"你們提供了很多重要的資料和數據。","note":"","star":false,"order":70},{"id":"feedback-9a3370","sid":"feedback","en":"You also talked about some new and important issues.","zh":"你們也談到了一些新興的重要議題。","note":"","star":false,"order":80},{"id":"feedback-3ece2c","sid":"feedback","en":"These questions are really worth thinking about.","zh":"這些問題很值得我們思考。","note":"","star":false,"order":90},{"id":"feedback-0f7b5a","sid":"feedback","en":"Your examples helped us understand [how tradition shapes family roles].","zh":"你們的例子幫我們了解［傳統文化如何影響家庭中的性別角色］。","note":"","star":false,"order":100},{"id":"feedback-73c9e0","sid":"feedback","en":"Your slides were clear and easy to follow.","zh":"你們的投影片很清楚，很好理解。","note":"","star":false,"order":110},{"id":"feedback-b17942","sid":"feedback","en":"You connected theory and practice very well.","zh":"你們把理論和實務連結得很好。","note":"","star":false,"order":120},{"id":"feedback-26607e","sid":"feedback","en":"You connected the topic to daily life very well.","zh":"你們把主題和日常生活連結得很好。","note":"","star":false,"order":130},{"id":"feedback-f4547c","sid":"feedback","en":"Like the last group, you showed how gender shapes [education].","zh":"跟上一組一樣，你們讓我們看到性別如何影響［教育］。","note":"","star":false,"order":140},{"id":"feedback-ff0ce7","sid":"feedback","en":"Good teamwork. Everyone had a part.","zh":"團隊合作很好，每個人都有分工。","note":"","star":false,"order":150},{"id":"feedback-832ba1","sid":"feedback","en":"Thank you for your hard work.","zh":"謝謝你們的用心。","note":"","star":false,"order":160},{"id":"advice-ecd651","sid":"advice","en":"But I need to remind you of one thing.","zh":"不過有一點要提醒你們。","note":"","star":false,"order":10},{"id":"advice-025312","sid":"advice","en":"Your presentation was only [20] minutes. Our course asks for about [30] minutes.","zh":"你們的報告只有［20］分鐘，課程要求大約［30］分鐘。","note":"","star":false,"order":20},{"id":"advice-21e7cb","sid":"advice","en":"You can work on [time control].","zh":"可以再加強［時間掌控］。","note":"","star":false,"order":30},{"id":"advice-1134ac","sid":"advice","en":"Next time, try to [look at the audience more].","zh":"下次試著［多看看台下的同學］。","note":"","star":false,"order":40},{"id":"advice-a25a82","sid":"advice","en":"Next time, you can [add some data].","zh":"下次可以［加一些數據］。","note":"","star":false,"order":50},{"id":"advice-b89301","sid":"advice","en":"Please remember to cite your sources.","zh":"記得註明資料來源。","note":"","star":false,"order":60},{"id":"advice-7e2fd3","sid":"advice","en":"What did you do well?","zh":"你們覺得哪裡做得好？","note":"","star":false,"order":70},{"id":"advice-863f06","sid":"advice","en":"What do you want to change next time?","zh":"下次你們想改什麼？","note":"","star":false,"order":80},{"id":"advice-2a5d82","sid":"advice","en":"I will post your scores and comments on iClass.","zh":"我會把分數和評語放在 iClass 上。","note":"","star":false,"order":90},{"id":"bridge-bf8aa2","sid":"bridge","en":"Thank you to both groups for your wonderful presentations today.","zh":"謝謝今天兩組精彩的報告。","note":"","star":true,"order":10},{"id":"bridge-943072","sid":"bridge","en":"Both groups did a great job today. Your presentations were very complete.","zh":"今天兩組都表現得很好，報告內容非常完整。","note":"","star":false,"order":20},{"id":"bridge-cba716","sid":"bridge","en":"You covered many different perspectives.","zh":"你們談到了很多不同的觀點。","note":"","star":false,"order":30},{"id":"bridge-a7a242","sid":"bridge","en":"Before I add my points, I have a few announcements.","zh":"在我補充之前，先說明幾件事。","note":"","star":false,"order":40},{"id":"bridge-c59204","sid":"bridge","en":"So I will just do a quick wrap-up and add a few points.","zh":"所以我只做個簡單的總結，補充幾個重點。","note":"","star":false,"order":50},{"id":"bridge-1441aa","sid":"bridge","en":"In the time we have left, let me add a few points to what you shared.","zh":"剩下的時間，我在你們分享的內容上再補充幾點。","note":"","star":false,"order":60},{"id":"bridge-3cc08a","sid":"bridge","en":"Let me sum up the main points from today.","zh":"我來統整一下今天提到的幾個觀點。","note":"","star":false,"order":70},{"id":"bridge-9a30c3","sid":"bridge","en":"To wrap up this topic, I have [three] key points to share.","zh":"最後針對這個主題，我整理了［三］個重點跟大家分享。","note":"","star":false,"order":80},{"id":"bridge-4e5c28","sid":"bridge","en":"Let me bring it all together and add a few more ideas.","zh":"我來幫大家統整一下，再補充一些想法。","note":"","star":false,"order":90},{"id":"bridge-c8bf41","sid":"bridge","en":"Now, let's switch to my slides.","zh":"現在換到我的投影片。","note":"","star":false,"order":100},{"id":"bridge-d915e1","sid":"bridge","en":"Now, I'd like to add a few points about [gender and education].","zh":"接下來，我想補充幾點關於［性別與教育］的內容。","note":"","star":false,"order":110},{"id":"bridge-f1cae5","sid":"bridge","en":"The first point is … The second point is … The last point is …","zh":"第一個重點是……第二個重點是……最後一個重點是……","note":"","star":false,"order":120},{"id":"bridge-e0f18a","sid":"bridge","en":"I also invite you to think about your own life experiences.","zh":"也邀請大家想一想自己的生活經驗。","note":"","star":false,"order":130},{"id":"wrap-959de2","sid":"wrap","en":"We're almost out of time.","zh":"時間差不多了。","note":"","star":false,"order":10},{"id":"wrap-7d6359","sid":"wrap","en":"Alright, that's what I wanted to share with you today.","zh":"好，今天想跟大家分享的就是這些。","note":"","star":true,"order":20},{"id":"wrap-3a5277","sid":"wrap","en":"To wrap up today's lecture, let me ask you this.","zh":"最後，我想問大家一個問題。","note":"","star":false,"order":30},{"id":"wrap-b54b51","sid":"wrap","en":"After today's study, please think about [two] questions.","zh":"看完今天介紹的研究，請大家思考［兩］個問題。","note":"","star":false,"order":40},{"id":"wrap-25a600","sid":"wrap","en":"You are welcome to leave your thoughts on iClass.","zh":"歡迎把你的想法留在 iClass。","note":"","star":false,"order":50},{"id":"wrap-7087ba","sid":"wrap","en":"Do you have any questions?","zh":"大家有沒有問題？","note":"","star":false,"order":60},{"id":"wrap-b547f5","sid":"wrap","en":"Next week, we will talk about [gender, law, and AI technology].","zh":"下週我們要談［性別、法律與 AI 科技］。","note":"","star":false,"order":70},{"id":"wrap-e2f3bd","sid":"wrap","en":"Next week, Group [9] and Group [10] will present.","zh":"下週由第［9］組和第［10］組報告。","note":"","star":false,"order":80},{"id":"wrap-d75980","sid":"wrap","en":"Please don't forget to prepare for your group presentation.","zh":"別忘了準備小組報告。","note":"","star":false,"order":90},{"id":"wrap-7a0114","sid":"wrap","en":"We're out of time, so let's stop here for today.","zh":"因為時間的關係，今天先上到這裡。","note":"","star":false,"order":100},{"id":"wrap-e307cd","sid":"wrap","en":"OK, I think we'll stop here for today.","zh":"好，我想我們今天就先到這裡。","note":"","star":false,"order":110},{"id":"wrap-a12640","sid":"wrap","en":"That's all for today.","zh":"今天就到這裡。","note":"","star":false,"order":120},{"id":"wrap-41e31c","sid":"wrap","en":"Alright then, we'll end our class here for today.","zh":"好，今天的課就上到這裡。","note":"","star":true,"order":130},{"id":"wrap-fa2ecc","sid":"wrap","en":"Alright, that's it for today. Thank you, everyone!","zh":"好，今天就到這裡，謝謝大家！","note":"","star":false,"order":140},{"id":"wrap-ff7081","sid":"wrap","en":"Before you leave, please remember to check in.","zh":"離開教室前，記得完成點名。","note":"","star":true,"order":150},{"id":"wrap-6deceb","sid":"wrap","en":"If you missed roll call, please write your name and student ID on the board.","zh":"漏掉點名的同學，請在黑板上寫下姓名和學號。","note":"","star":false,"order":160},{"id":"wrap-9c6c31","sid":"wrap","en":"If you have questions, please stay and talk to me. If not, you are free to go.","zh":"有問題想討論的同學歡迎留下來，沒有的話就可以離開了。","note":"","star":false,"order":170},{"id":"wrap-da65d3","sid":"wrap","en":"See you next week.","zh":"下週見。","note":"","star":true,"order":180},{"id":"wrap-bc4a05","sid":"wrap","en":"Enjoy your day!","zh":"祝大家有美好的一天！","note":"","star":false,"order":190},{"id":"wrap-abf369","sid":"wrap","en":"Have a nice week!","zh":"祝大家這週愉快！","note":"","star":false,"order":200},{"id":"wrap-59480a","sid":"wrap","en":"Have a great weekend!","zh":"祝大家週末愉快！","note":"","star":false,"order":210},{"id":"notice-1786f1","sid":"notice","en":"I have an announcement.","zh":"我有件事要宣布。","note":"","star":false,"order":10},{"id":"notice-4edab5","sid":"notice","en":"Let me remind you again.","zh":"再提醒大家一次。","note":"","star":false,"order":20},{"id":"notice-025c4b","sid":"notice","en":"Please check iClass for the details.","zh":"詳細內容請看 iClass。","note":"","star":true,"order":30},{"id":"notice-ea6a17","sid":"notice","en":"Don't forget, the group presentations start next week.","zh":"別忘了，下週開始小組報告。","note":"","star":false,"order":40},{"id":"notice-20f0e2","sid":"notice","en":"Each class, groups will present first. Then I will give feedback and add more ideas.","zh":"每堂課先由小組報告，接著我再回饋和補充。","note":"","star":false,"order":50},{"id":"notice-ea6b4e","sid":"notice","en":"There is no class next week. You don't need to come to the classroom.","zh":"下週停課，不用來教室。","note":"","star":false,"order":60},{"id":"notice-0139c9","sid":"notice","en":"If you miss the roll call, you can only make it up on the same day.","zh":"漏掉點名的話，只能當天補登記。","note":"","star":false,"order":70},{"id":"notice-281e84","sid":"notice","en":"If you have any questions, please email me or send me a message on Teams.","zh":"有問題可以寄信給我，或在 Teams 傳訊息給我。","note":"","star":false,"order":80},{"id":"notice-096051","sid":"notice","en":"You can also ask our TA.","zh":"也可以問助教。","note":"","star":false,"order":90},{"id":"notice-2ce39a","sid":"notice","en":"Class representatives, please [remind everyone].","zh":"請班代［提醒大家］。","note":"","star":false,"order":100},{"id":"notice-49da9f","sid":"notice","en":"Please remember to fill out the teaching evaluation.","zh":"記得填寫教學評量。","note":"","star":false,"order":110},{"id":"exam-b83870","sid":"exam","en":"Please upload your assignment to iClass.","zh":"請把作業上傳到 iClass。","note":"","star":false,"order":10},{"id":"exam-69034f","sid":"exam","en":"Here are the guidelines for the [midterm assignment].","zh":"這是［期中作業］的說明。","note":"","star":false,"order":20},{"id":"exam-a18e0e","sid":"exam","en":"I will post the [midterm guidelines] on iClass before next class.","zh":"下次上課前，我會把［期中作業說明］放到 iClass。","note":"","star":false,"order":30},{"id":"exam-a1ea28","sid":"exam","en":"The deadline is [April 27]. Please submit on time.","zh":"截止日期是［4 月 27 日］，請準時繳交。","note":"","star":false,"order":40},{"id":"exam-01076a","sid":"exam","en":"Late work will not be accepted.","zh":"逾期不收。","note":"","star":false,"order":50},{"id":"exam-cce127","sid":"exam","en":"Please write your answers in your own words.","zh":"請用自己的話作答。","note":"","star":false,"order":60},{"id":"exam-5db5cc","sid":"exam","en":"Please read [Chapter 3] before next class.","zh":"下次上課前，請先讀［第三章］。","note":"","star":false,"order":70},{"id":"exam-2a33c4","sid":"exam","en":"Next week is our midterm exam.","zh":"下週是期中考。","note":"","star":false,"order":80},{"id":"exam-799ab7","sid":"exam","en":"The exam is online on iClass, from [4:10] to [6:00].","zh":"考試在 iClass 線上進行，時間是［16:10 到 18:00］。","note":"","star":false,"order":90},{"id":"exam-bee860","sid":"exam","en":"Now, let me explain how to prepare for the [midterm exam].","zh":"接下來說明［期中考］要怎麼準備。","note":"","star":false,"order":100},{"id":"exam-4946b1","sid":"exam","en":"I won't upload this slide. Please take a photo or take notes.","zh":"這份資料我不會上傳，請自己拍照或做筆記。","note":"","star":false,"order":110},{"id":"exam-95c059","sid":"exam","en":"You can decide if you want to share it with classmates who are absent.","zh":"要不要分享給今天沒來的同學，你們自己決定。","note":"","star":false,"order":120},{"id":"exam-535acd","sid":"exam","en":"Congratulations on finishing the midterm exam!","zh":"恭喜大家順利完成期中考！","note":"","star":false,"order":130},{"id":"exam-cca572","sid":"exam","en":"Many of you showed good reflection and gave clear examples.","zh":"很多同學都有很好的反思，也舉了具體的例子。","note":"","star":false,"order":140},{"id":"exam-b3c454","sid":"exam","en":"I'm still grading. Please wait a little longer.","zh":"我還在批改，請大家再等一下。","note":"","star":false,"order":150},{"id":"exam-341767","sid":"exam","en":"I will finish grading by [this weekend]. Then you can check your scores on iClass.","zh":"我會在［這週末］前改完，到時候可以上 iClass 查成績。","note":"","star":false,"order":160},{"id":"exam-5cd6d9","sid":"exam","en":"Also, don't forget the other midterm assignment.","zh":"另外，別忘了期中還有另一份作業。","note":"","star":false,"order":170},{"id":"exam-1e322b","sid":"exam","en":"Your final reflection report is due [in Week 18].","zh":"期末反思報告在［第 18 週］繳交。","note":"","star":false,"order":180},{"id":"teams-7efe17","sid":"teams","en":"Now, let's form groups for the presentations.","zh":"現在我們來進行小組報告的分組。","note":"","star":false,"order":10},{"id":"teams-fad4f5","sid":"teams","en":"I'll hand it over to [our class representatives].","zh":"接下來交給［班代］。","note":"","star":false,"order":20},{"id":"teams-ced457","sid":"teams","en":"There will be [ten] groups, with [six to eight] people in each group.","zh":"全班分成［十］組，每組［6 到 8］人。","note":"","star":false,"order":30},{"id":"teams-72c17c","sid":"teams","en":"The dates and topics are on the form.","zh":"日期和主題都在表單上。","note":"","star":false,"order":40},{"id":"teams-3b89ac","sid":"teams","en":"If you have a group, please come to the front to sign up.","zh":"已經找到小組的同學，請到前面登記。","note":"","star":false,"order":50},{"id":"teams-47604d","sid":"teams","en":"If you are alone or in a group of two or three, please sign up at the front.","zh":"只有一到三個人的同學，請到前面登記。","note":"","star":false,"order":60},{"id":"teams-b81aa7","sid":"teams","en":"Please don't fill in the form on your phone.","zh":"請不要自己用手機填表單。","note":"","star":false,"order":70},{"id":"teams-cc6f0e","sid":"teams","en":"Please check your group members and exchange contact info.","zh":"請確認組員，並交換聯絡方式。","note":"","star":false,"order":80},{"id":"teams-d6e0e8","sid":"teams","en":"The group list is now final.","zh":"分組名單已經確定了。","note":"","star":false,"order":90},{"id":"teams-559189","sid":"teams","en":"Before class ends, please write your name next to your student ID.","zh":"下課前，請把名字填在學號旁邊。","note":"","star":false,"order":100},{"id":"teams-bcd95c","sid":"teams","en":"Please contact your group members on Teams and start dividing the work.","zh":"請主動在 Teams 上聯絡組員，開始分工。","note":"","star":false,"order":110},{"id":"teams-c19e14","sid":"teams","en":"If you know someone without a group, please ask them to contact me on Teams.","zh":"如果你認識還沒分到組的同學，請他主動在 Teams 上聯絡我。","note":"","star":false,"order":120},{"id":"teams-6a5303","sid":"teams","en":"Please remember your presentation date and topic.","zh":"請記得你們負責的報告日期和主題。","note":"","star":false,"order":130},{"id":"teams-b6bb2d","sid":"teams","en":"Just a reminder: each group presentation should be about [30] minutes.","zh":"提醒大家：每組報告大約要［30］分鐘。","note":"","star":false,"order":140},{"id":"teams-eb48b8","sid":"teams","en":"Can Group [11] or Group [12] present one week early?","zh":"第［11］組或第［12］組願意提前一週報告嗎？","note":"","star":false,"order":150},{"id":"teams-c9aa8e","sid":"teams","en":"Then we can finish earlier in the last week. If you are willing, please let me know.","zh":"這樣最後一週就可以早點下課，有意願的話請告訴我。","note":"","star":false,"order":160},{"id":"teams-ffe070","sid":"teams","en":"If your group has presented, please upload your slides to iClass.","zh":"已經報告完的小組，請把簡報上傳到 iClass。","note":"","star":false,"order":170},{"id":"teams-9801da","sid":"teams","en":"We will do the peer review after [the last group] presents.","zh":"等［最後一組］報告完，我們再一起做小組互評。","note":"","star":false,"order":180},{"id":"teams-e78eb3","sid":"teams","en":"Please think about each member's work and give fair scores.","zh":"請想一想每位組員的貢獻，給出合適的分數。","note":"","star":false,"order":190},{"id":"teams-e74b8a","sid":"teams","en":"If a member does not do much work, please show it in the peer review.","zh":"如果有組員貢獻很少，請在同儕互評中反映出來。","note":"","star":false,"order":200},{"id":"teams-051486","sid":"teams","en":"Now, please open iClass, go to Assignments, and finish the peer review.","zh":"現在請打開 iClass，進到作業區，完成同儕互評。","note":"","star":false,"order":210},{"id":"manage-27996c","sid":"manage","en":"Can I have your attention, please?","zh":"請大家注意一下。","note":"","star":true,"order":10},{"id":"manage-e2864b","sid":"manage","en":"Let's keep it down a little.","zh":"請大家小聲一點。","note":"","star":false,"order":20},{"id":"manage-126a56","sid":"manage","en":"Please listen to your classmate.","zh":"請專心聽同學說。","note":"","star":false,"order":30},{"id":"manage-6e278f","sid":"manage","en":"Please put your phones away for now.","zh":"現在請先把手機收起來。","note":"","star":false,"order":40},{"id":"manage-bb38b2","sid":"manage","en":"Please sit closer to the front.","zh":"請往前坐一點。","note":"","star":false,"order":50},{"id":"manage-530548","sid":"manage","en":"If you come late, please come in quietly.","zh":"遲到的同學請安靜進來。","note":"","star":false,"order":60},{"id":"manage-c8fe34","sid":"manage","en":"If you came late and need to check in, please come to the front.","zh":"遲到要補點名的同學，請到台前來。","note":"","star":false,"order":70},{"id":"manage-849dda","sid":"manage","en":"Because of an equipment problem, we will move to Room [429].","zh":"因為設備的問題，我們先移到［429］教室上課。","note":"","star":false,"order":80},{"id":"manage-dfa09a","sid":"manage","en":"Let's give everyone a chance to speak.","zh":"讓每個人都有機會發言。","note":"","star":false,"order":90},{"id":"manage-793ced","sid":"manage","en":"Please respect different opinions.","zh":"請尊重不同的意見。","note":"","star":false,"order":100},{"id":"manage-55f1d7","sid":"manage","en":"You can disagree with an idea, but please be kind to the person.","zh":"可以不同意對方的想法，但請友善對待每個人。","note":"","star":false,"order":110},{"id":"safe-04c11a","sid":"safe","en":"Today's topic may be sensitive for some of you.","zh":"今天的主題，對有些同學來說可能比較敏感。","note":"","star":false,"order":10},{"id":"safe-71194c","sid":"safe","en":"You don't have to share personal stories.","zh":"你不需要分享個人經驗。","note":"","star":false,"order":20},{"id":"safe-48a697","sid":"safe","en":"Please keep what classmates share in this room.","zh":"同學分享的內容，請留在這間教室裡。","note":"","star":false,"order":30},{"id":"safe-8640e4","sid":"safe","en":"If you feel uncomfortable, you can take a short break.","zh":"如果覺得不舒服，可以先出去休息一下。","note":"","star":false,"order":40},{"id":"safe-d4196e","sid":"safe","en":"You can talk to me after class.","zh":"下課後可以來找我聊。","note":"","star":false,"order":50},{"id":"safe-cdebb2","sid":"safe","en":"The counseling center on campus can also help.","zh":"學校的諮商中心也可以提供協助。","note":"可以順便說明諮商中心的位置或預約方式。","star":false,"order":60},{"id":"safe-dfa808","sid":"safe","en":"Please use respectful words when we talk about others.","zh":"談到別人的時候，請使用尊重的用語。","note":"","star":false,"order":70},{"id":"safe-352649","sid":"safe","en":"We are talking about ideas and systems, not about any one person.","zh":"我們討論的是觀念和制度，不是針對某一個人。","note":"","star":false,"order":80},{"id":"rescue-aa08c7","sid":"rescue","en":"Let me think for a second.","zh":"讓我想一下。","note":"","star":true,"order":10},{"id":"rescue-31ccd5","sid":"rescue","en":"Sorry, let me say that again.","zh":"抱歉，我再說一次。","note":"","star":false,"order":20},{"id":"rescue-17dc45","sid":"rescue","en":"In simple words, …","zh":"簡單來說，……","note":"","star":false,"order":30},{"id":"rescue-ba2cdd","sid":"rescue","en":"How do you say [這個詞] in English?","zh":"［這個詞］英文怎麼說？","note":"","star":false,"order":40},{"id":"rescue-53668d","sid":"rescue","en":"Can anyone help me with the English word?","zh":"有人可以幫我想一下英文怎麼說嗎？","note":"","star":false,"order":50},{"id":"rescue-14fa4d","sid":"rescue","en":"Let me explain this part in Chinese.","zh":"這部分我用中文說明。","note":"","star":false,"order":60},{"id":"rescue-a567ff","sid":"rescue","en":"Let me write it on the board.","zh":"我寫在白板上。","note":"","star":false,"order":70},{"id":"rescue-6b1b18","sid":"rescue","en":"Sorry, I didn't catch that.","zh":"抱歉，我沒聽清楚。","note":"","star":false,"order":80},{"id":"rescue-d44b65","sid":"rescue","en":"Is that clear? If it's clear, give me a thumbs up.","zh":"這樣清楚嗎？清楚的話比個讚。","note":"","star":false,"order":90},{"id":"rescue-f19e68","sid":"rescue","en":"That's a good question. Let me check and tell you next week.","zh":"好問題，我查一下，下週告訴大家。","note":"","star":false,"order":100},{"id":"rescue-4bf4eb","sid":"rescue","en":"Sorry, we have a technical problem. Please give me a minute.","zh":"抱歉，設備出了點狀況，請給我一分鐘。","note":"","star":false,"order":110}]}</script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const SLOT = /[\[［]([^\]］]*)[\]］]/g;
+const fmt = s => esc(s).replace(SLOT, '<span class="sl">$1</span>');
+const spoken = s => String(s ?? '').replace(SLOT, (m, x) => /[㐀-鿿]/.test(x) ? 'this' : x).replace(/…/g, ' ');
+const first = s => Array.from(String(s ?? '').trim())[0] || '';
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const now = () => Date.now();
+const ymd = () => { const d = new Date(); return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); };
+const num = (v, d) => (v === null || v === '' || !Number.isFinite(+v)) ? d : +v;
+
+/* ---------- data ---------- */
+const DEF = JSON.parse(document.getElementById('defaults').textContent);
+const KEY = 'emi-prompt.data.v1', PKEY = 'emi-prompt.prefs.v1';
+const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const normS = o => ({ id: String(o.id), zh: String(o.zh ?? ''), en: String(o.en ?? ''), mark: String(o.mark ?? ''), kind: o.kind === 'any' ? 'any' : 'flow', order: num(o.order, 1e9), t: num(o.t, 0) });
+const normP = o => ({ id: String(o.id), sid: String(o.sid ?? ''), en: String(o.en ?? ''), zh: String(o.zh ?? ''), note: String(o.note ?? ''), star: !!o.star, order: num(o.order, 1e9), t: num(o.t, 0) });
+const okItem = o => o && typeof o === 'object' && o.id != null && o.id !== '';
+const fresh = () => ({ seed: DEF.version, scenes: DEF.scenes.map(normS), phrases: DEF.phrases.map(normP), gone: [] });
+
+let D = load(KEY);
+if (!D || !Array.isArray(D.scenes) || !Array.isArray(D.phrases)) { D = fresh(); store(KEY, D); }
+else {
+  D.scenes = D.scenes.filter(okItem).map(normS);
+  D.phrases = D.phrases.filter(okItem).map(normP);
+  D.gone = Array.isArray(D.gone) ? D.gone.map(String) : [];
+  if (num(D.seed, 0) < DEF.version) {           // a newer built-in library: add only what is new
+    const has = new Set([...D.scenes, ...D.phrases].map(x => x.id)), gone = new Set(D.gone), had = new Set(D.scenes.map(s => s.id)), top = {};
+    D.phrases.forEach(p => { top[p.sid] = Math.max(top[p.sid] || 0, p.order); });
+    DEF.scenes.forEach(s => { if (!has.has(s.id) && !gone.has(s.id)) D.scenes.push(normS(s)); });
+    DEF.phrases.forEach(p => {
+      if (has.has(p.id) || gone.has(p.id)) return;
+      const n = normP(p);
+      if (had.has(n.sid)) { top[n.sid] = (top[n.sid] || 0) + 10; n.order = top[n.sid]; }
+      D.phrases.push(n);
+    });
+    D.seed = DEF.version; store(KEY, D);
+  }
+}
+let warned = false;
+const save = () => { if (!store(KEY, D) && !warned) { warned = true; toast('這個瀏覽器沒辦法保存修改（可能是無痕模式或空間不足）'); } };
+const P = Object.assign({ fs: 1, zh: true, rate: 0.9 }, load(PKEY) || {});
+const saveP = () => store(PKEY, P);
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
+
+/* ---------- helpers ---------- */
+const S = { view: 'home', sid: null, q: '', edit: false, res: [], pushed: false };
+const byOrd = (a, b) => a.order - b.order || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+const scenes = () => D.scenes.slice().sort(byOrd);
+const sceneOf = id => D.scenes.find(s => s.id === id);
+const phr = id => D.phrases.find(p => p.id === id);
+const rank = () => new Map(scenes().map((s, i) => [s.id, i]));
+const byScene = r => (a, b) => (r.get(a.sid) ?? 999) - (r.get(b.sid) ?? 999) || byOrd(a, b);
+const mark = s => first(s.mark) || first(s.zh) || '?';
+const nextOrder = sid => D.phrases.filter(p => p.sid === sid).reduce((m, p) => Math.max(m, p.order), 0) + 10;
+const pinned = (a, b) => (b.star - a.star) || byOrd(a, b);   // starred phrases first, each group in its own order
+function listOf(sid) {
+  if (sid === 'fav') return D.phrases.filter(p => p.star).sort(byScene(rank()));
+  return D.phrases.filter(p => p.sid === sid).sort(pinned);
+}
+const natural = sid => D.phrases.filter(p => p.sid === sid).sort(byOrd);
+const I = {
+  star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',
+  say: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+  up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+};
+
+/* ---------- render ---------- */
+function row(p, showScene) {
+  const sc = showScene ? sceneOf(p.sid) : null;
+  return `<li class="ph" data-id="${esc(p.id)}">`
+    + `<button class="pb" type="button" data-act="open">${sc ? `<span class="tag">${esc(sc.zh)}</span>` : ''}<span class="en" lang="en">${fmt(p.en)}</span>${p.zh ? `<span class="zh">${fmt(p.zh)}</span>` : ''}${p.note ? `<span class="nt">${esc(p.note)}</span>` : ''}</button>`
+    + `<span class="tl vw"><button class="ib st" type="button" data-act="star" aria-pressed="${p.star}" aria-label="${p.star ? '移出常用' : '加入常用'}">${I.star}</button><button class="ib say" type="button" data-act="say" aria-label="播放發音">${I.say}</button></span>`
+    + `<span class="tl ed"><button class="ib" type="button" data-act="up" aria-label="往上移">${I.up}</button><button class="ib" type="button" data-act="down" aria-label="往下移">${I.down}</button><button class="ib" type="button" data-act="edit" aria-label="編輯這句">${I.edit}</button></span>`
+    + `</li>`;
+}
+function renderHome() {
+  const sc = scenes(), cnt = {};
+  D.phrases.forEach(p => { cnt[p.sid] = (cnt[p.sid] || 0) + 1; });
+  $('#favN').textContent = D.phrases.filter(p => p.star).length + ' 句';
+  $('#meta').textContent = `共 ${D.phrases.length} 句・${sc.length} 個情境`;
+  const tile = s => `<button class="tile" type="button" data-sid="${esc(s.id)}"><span class="hd"><span class="mk${s.kind === 'any' ? ' any' : ''}" aria-hidden="true">${esc(mark(s))}</span><em>${cnt[s.id] || 0} 句</em></span><b>${esc(s.zh)}</b>${s.en ? `<small lang="en">${esc(s.en)}</small>` : ''}</button>`;
+  const flow = sc.filter(s => s.kind !== 'any'), any = sc.filter(s => s.kind === 'any');
+  let h = sc.length ? '' : '<p class="empty">還沒有任何情境，按下面的按鈕新增一個。</p>';
+  if (flow.length) h += `<h2 class="gh"><b>上課流程</b>照一堂課的順序</h2><div class="grid">${flow.map(tile).join('')}</div>`;
+  if (any.length) h += `<h2 class="gh"><b>隨時用</b>任何時候都可能用到</h2><div class="grid">${any.map(tile).join('')}</div>`;
+  h += `<button class="btn ln addsc" type="button" data-act="newscene">${I.plus}新增情境</button>`;
+  $('#grids').innerHTML = h;
+}
+function renderResults() {
+  const q = S.q.trim().toLowerCase(), on = q.length > 0;
+  $('#grids').hidden = on; $('#results').hidden = !on; $('#qx').hidden = !on;
+  if (!on) { S.res = []; $('#results').innerHTML = ''; return; }
+  const bs = byScene(rank());
+  const res = D.phrases.filter(p => (p.en + '\n' + p.zh + '\n' + p.note).toLowerCase().includes(q)).sort((a, b) => (b.star - a.star) || bs(a, b));
+  S.res = res.map(p => p.id);
+  $('#results').innerHTML = res.length
+    ? `<h2 class="gh"><b>${res.length} 句</b>符合「${esc(S.q.trim())}」</h2><ol class="list">${res.map(p => row(p, true)).join('')}</ol>`
+    : `<p class="empty">找不到「${esc(S.q.trim())}」，換個中文或英文關鍵字試試。</p>`;
+}
+function renderScene() {
+  const fav = S.sid === 'fav', sc = fav ? null : sceneOf(S.sid);
+  if (!fav && !sc) { goHome(); return; }
+  const list = listOf(S.sid);
+  $('#ttl').innerHTML = fav
+    ? '<span class="mk fav" aria-hidden="true">★</span><span>我的常用句</span>'
+    : `<span class="mk${sc.kind === 'any' ? ' any' : ''}" aria-hidden="true">${esc(mark(sc))}</span><span>${esc(sc.zh)}</span>`;
+  $('#sen').textContent = fav ? 'My favorites' : (sc.en || '自訂情境');
+  $('#scount').textContent = list.length + ' 句';
+  $('#play').disabled = !list.length;
+  $('#editBtn').hidden = fav;
+  $('#editBtn').setAttribute('aria-pressed', S.edit);
+  $('#sceneBtn').hidden = fav || !S.edit;
+  $('#ehint').hidden = !S.edit;
+  $('#addBar').hidden = fav;
+  const pins = fav ? 0 : list.filter(p => p.star).length;
+  $('#list').innerHTML = list.length
+    ? list.map((p, i) => (pins && i === 0 ? '<li class="sep"><span>★</span>常用・已置頂</li>' : '')
+        + (pins && i === pins ? '<li class="sep">其他句子</li>' : '') + row(p, fav)).join('')
+    : `<li class="empty">${fav ? '點句子右邊的星號，就會收進這裡。' : '這個情境還沒有句子，按下方「新增句子」開始。'}</li>`;
+}
+function render() {
+  const home = S.view === 'home';
+  document.body.classList.toggle('edit', !home && S.edit);
+  $('#home').hidden = !home; $('#scene').hidden = home; $('#back').hidden = home;
+  if (home) { $('#ttl').innerHTML = '<span>EMI 課堂指令提示</span>'; renderHome(); renderResults(); }
+  else renderScene();
+}
+function keepFocus(fn, flash) {
+  const a = document.activeElement, li = a && a.closest ? a.closest('.ph') : null;
+  const key = li && a.dataset.act ? [li.dataset.id, a.dataset.act] : null;
+  fn();
+  if (!key) return;
+  const el = document.querySelector(`.ph[data-id="${CSS.escape(key[0])}"] [data-act="${key[1]}"]`);
+  if (el) { el.focus({ preventScroll: !flash }); if (flash) el.closest('.ph').classList.add('hi'); }
+}
+
+/* ---------- navigation (hash views + history layers for the back button) ---------- */
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h === 'fav') { S.view = 'scene'; S.sid = 'fav'; }
+  else if (h.startsWith('scene-') && sceneOf(h.slice(6))) { S.view = 'scene'; S.sid = h.slice(6); }
+  else { S.view = 'home'; S.sid = null; S.pushed = false; }
+  S.edit = false;
+  render();
+  window.scrollTo(0, 0);
+}
+function go(h) { if (location.hash === '#' + h) route(); else location.hash = h; }
+function goHome() { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} route(); }
+const layers = [], afterPop = [];
+function pushLayer(name) {
+  let pushed = true;
+  try { history.pushState({ layer: name, n: layers.length + 1 }, ''); } catch (e) { pushed = false; }
+  layers.push({ name, pushed });
+}
+function hideLayer(l) { if (l.name === 'pm') hidePrompt(); else hideSheet(); }
+function closeLayer(then) {
+  const top = layers[layers.length - 1];
+  if (!top) { if (then) then(); return; }
+  if (!top.pushed) { layers.pop(); hideLayer(top); if (then) then(); return; }
+  if (then) afterPop.push(then);
+  history.back();
+}
+addEventListener('popstate', e => {
+  const n = (e.state && e.state.n) || 0;
+  while (layers.length > n) hideLayer(layers.pop());
+  afterPop.splice(0).forEach(f => f());
+});
+addEventListener('hashchange', route);
+
+/* ---------- prompt mode ---------- */
+const PM = { ids: [], i: 0, label: '', from: null };
+function openPrompt(ids, i, label) {
+  if (!ids.length) return;
+  PM.ids = ids.slice(); PM.i = Math.max(0, Math.min(ids.length - 1, i)); PM.label = label; PM.from = document.activeElement;
+  $('#pm').hidden = false; document.body.classList.add('lock');
+  $('#trk').innerHTML = PM.ids.map(id => {
+    const p = phr(id);
+    if (!p) return '<section class="sld"><p class="pnt">這句已刪除</p></section>';
+    const L = p.en.length;
+    return `<section class="sld${L > 80 ? ' l2' : L > 42 ? ' l1' : ''}"><p class="pen" lang="en">${fmt(p.en)}</p>${p.zh ? `<p class="pzh">${fmt(p.zh)}</p>` : ''}${p.note ? `<p class="pnt">${esc(p.note)}</p>` : ''}</section>`;
+  }).join('');
+  applyP(); jump(PM.i, false); wake(true); pushLayer('pm');
+  $('#pmClose').focus({ preventScroll: true });
+}
+function hidePrompt() {
+  $('#pm').hidden = true; $('#trk').innerHTML = '';
+  if ($('#scrim').hidden) document.body.classList.remove('lock');
+  wake(false); hush();
+  if (PM.from && PM.from.focus) PM.from.focus({ preventScroll: true });
+}
+function applyP() {
+  const pm = $('#pm');
+  pm.style.setProperty('--fs', P.fs);
+  pm.classList.toggle('nozh', !P.zh);
+  $('#pmZh').setAttribute('aria-pressed', P.zh);
+}
+function jump(i, smooth = true) {
+  const t = $('#trk');
+  i = Math.max(0, Math.min(PM.ids.length - 1, i));
+  t.scrollTo({ left: i * t.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+  PM.i = i; updPM();
+}
+function updPM() {
+  const n = PM.ids.length, p = phr(PM.ids[PM.i]);
+  $('#pmLbl').textContent = PM.label;
+  $('#pmPos').textContent = `${PM.i + 1} / ${n}`;
+  $('#pmBar').style.width = ((PM.i + 1) / n * 100) + '%';
+  $('#pmPrev').disabled = PM.i === 0;
+  $('#pmNext').disabled = PM.i >= n - 1;
+  const st = $('#pmStar');
+  st.hidden = !p;
+  if (p) { st.setAttribute('aria-pressed', p.star); st.setAttribute('aria-label', p.star ? '移出常用' : '加入常用'); }
+}
+let raf = 0;
+$('#trk').addEventListener('scroll', () => {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    const t = $('#trk'), i = Math.round(t.scrollLeft / Math.max(1, t.clientWidth));
+    if (i !== PM.i && i >= 0 && i < PM.ids.length) { PM.i = i; updPM(); }
+  });
+}, { passive: true });
+addEventListener('resize', () => { if (!$('#pm').hidden) jump(PM.i, false); });
+let lock = null;
+async function wake(on) {
+  try {
+    if (on && 'wakeLock' in navigator) lock = await navigator.wakeLock.request('screen');
+    else if (!on && lock) { await lock.release(); lock = null; }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('#pm').hidden) wake(true); });
+
+/* ---------- pronunciation ---------- */
+const canSay = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+document.body.classList.toggle('can-say', canSay);
+let voice = null;
+function pickVoice() {
+  try {
+    const vs = speechSynthesis.getVoices();
+    voice = vs.find(v => /^en[-_]US/i.test(v.lang) && /Google|Samantha|Natural|Aria|Jenny/i.test(v.name))
+      || vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+  } catch (e) {}
+}
+if (canSay) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) { speechSynthesis.onvoiceschanged = pickVoice; } }
+function say(text) {
+  if (!canSay) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(spoken(text));
+    u.lang = voice ? voice.lang : 'en-US';
+    if (voice) u.voice = voice;
+    u.rate = P.rate;
+    speechSynthesis.speak(u);
+  } catch (e) { toast('這台裝置無法播放發音'); }
+}
+function hush() { try { if (canSay) speechSynthesis.cancel(); } catch (e) {} }
+
+/* ---------- actions ---------- */
+function label() {
+  if (S.view === 'home') return `搜尋：${S.q.trim()}`;
+  if (S.sid === 'fav') return '我的常用句';
+  const sc = sceneOf(S.sid); return sc ? sc.zh : '';
+}
+function toggleStar(p) {
+  p.star = !p.star; p.t = now(); save();
+  keepFocus(render);
+  if (!$('#pm').hidden) updPM();
+  if (p.star) toast(S.view === 'scene' && S.sid !== 'fav' ? '已加入常用，移到最上面' : '已加入常用句');
+  else toast('已移出常用句', '復原', () => { p.star = true; p.t = now(); save(); render(); if (!$('#pm').hidden) updPM(); });
+}
+function move(p, d) {
+  const list = listOf(p.sid), q = list[list.findIndex(x => x.id === p.id) + d];
+  if (!q) return;
+  if (q.star !== p.star) { toast(p.star ? '有星號的句子會固定在最上面' : '想放到最上面，請先加星號'); return; }
+  if (p.order === q.order) natural(p.sid).forEach((x, k) => { x.order = (k + 1) * 10; });
+  [p.order, q.order] = [q.order, p.order];
+  p.t = q.t = now(); save();
+  keepFocus(render, true);
+}
+function removeItems(arr, scene) {
+  const ids = new Set(arr.map(p => p.id));
+  D.phrases = D.phrases.filter(p => !ids.has(p.id));
+  if (scene) D.scenes = D.scenes.filter(s => s.id !== scene.id);
+  D.gone.push(...ids); if (scene) D.gone.push(scene.id);
+  save(); render();
+  toast(scene ? `已刪除「${scene.zh}」` : '已刪除這句', '復原', () => {
+    if (scene && !sceneOf(scene.id)) D.scenes.push(scene);
+    arr.forEach(p => { if (!phr(p.id)) D.phrases.push(p); });
+    const back = new Set([...ids, scene ? scene.id : '']);
+    D.gone = D.gone.filter(x => !back.has(x));
+    save(); render();
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.ph [data-act]'); if (!b) return;
+  const p = phr(b.closest('.ph').dataset.id); if (!p) return;
+  const a = b.dataset.act;
+  if (a === 'open') { const ids = S.view === 'home' ? S.res : listOf(S.sid).map(x => x.id); openPrompt(ids, ids.indexOf(p.id), label()); }
+  else if (a === 'star') toggleStar(p);
+  else if (a === 'say') say(p.en);
+  else if (a === 'up' || a === 'down') move(p, a === 'up' ? -1 : 1);
+  else if (a === 'edit') phraseSheet(p);
+});
+
+/* ---------- sheets ---------- */
+let sheetFrom = null;
+function openSheet(html, focusSel) {
+  sheetFrom = document.activeElement;
+  $('#sheet').innerHTML = html; $('#scrim').hidden = false; document.body.classList.add('lock');
+  $('#sheet').scrollTop = 0;
+  pushLayer('sheet');
+  if (focusSel) setTimeout(() => { const el = $(focusSel); if (el) el.focus(); }, 60);
+  else $('#sheet').focus({ preventScroll: true });
+}
+function hideSheet() {
+  $('#scrim').hidden = true; $('#sheet').innerHTML = '';
+  if ($('#pm').hidden) document.body.classList.remove('lock');
+  if (sheetFrom && sheetFrom.focus && document.contains(sheetFrom)) sheetFrom.focus({ preventScroll: true });
+}
+$('#scrim').addEventListener('click', e => { if (e.target.id === 'scrim' || e.target.closest('[data-close]')) closeLayer(); });
+function sure(btn, text) { if (btn.dataset.sure) return true; btn.dataset.sure = '1'; btn.textContent = text; return false; }
+
+function phraseSheet(p) {
+  const isNew = !p, sid0 = p ? p.sid : (S.sid && S.sid !== 'fav' ? S.sid : (scenes()[0] || {}).id);
+  if (!sid0) { toast('請先新增一個情境'); return; }
+  const opts = scenes().map(s => `<option value="${esc(s.id)}"${s.id === sid0 ? ' selected' : ''}>${esc(s.zh)}</option>`).join('');
+  openSheet(`<h2>${isNew ? '新增句子' : '編輯句子'}</h2>
+  ${isNew ? '<div class="seg" role="group" aria-label="新增方式"><button type="button" data-m="one" aria-pressed="true">一句一句加</button><button type="button" data-m="bulk" aria-pressed="false">一次貼很多句</button></div>' : ''}
+  <form id="pf" novalidate>
+    <div id="m-one">
+      <label class="fld"><span>英文句子</span><textarea id="f-en" rows="3" lang="en" autocapitalize="sentences" placeholder="You have [ten] minutes.">${esc(p ? p.en : '')}</textarea></label>
+      <p class="hint">上課時要換掉的字用 [ ] 框起來，例如 Group [7]，畫面上會標成陶土紅。</p>
+      <label class="fld"><span>中文意思</span><input id="f-zh" value="${esc(p ? p.zh : '')}" placeholder="你們有［十］分鐘。" autocomplete="off"></label>
+      <label class="fld"><span>小提醒（選填）</span><input id="f-note" value="${esc(p ? p.note : '')}" placeholder="例如：說完停三秒" autocomplete="off"></label>
+      <label class="chk"><input type="checkbox" id="f-star"${p && p.star ? ' checked' : ''}>加入我的常用句</label>
+    </div>
+    ${isNew ? `<div id="m-bulk" hidden>
+      <label class="fld"><span>一行一句，英文和中文中間用 | 隔開</span><textarea id="f-bulk" rows="8" lang="en" placeholder="Please come to the front. | 請到前面來。&#10;You have [ten] minutes. | 你們有［十］分鐘。"></textarea></label>
+      <p class="hint">中文可以不寫，空白行會跳過。也可以把整份清單從記事本貼進來。</p>
+    </div>` : ''}
+    <label class="fld"><span>放在哪個情境</span><select id="f-scene">${opts}</select></label>
+    <div class="row"><button class="btn pri" type="submit">儲存</button><button class="btn ln" type="button" data-close>取消</button>${isNew ? '' : '<button class="btn dg" type="button" id="f-del">刪除這句</button>'}</div>
+  </form>`, isNew ? '#f-en' : null);
+  let mode = 'one';
+  document.querySelectorAll('#sheet [data-m]').forEach(b => b.addEventListener('click', () => {
+    mode = b.dataset.m;
+    document.querySelectorAll('#sheet [data-m]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('#m-one').hidden = mode !== 'one'; $('#m-bulk').hidden = mode !== 'bulk';
+    $(mode === 'one' ? '#f-en' : '#f-bulk').focus();
+  }));
+  $('#pf').addEventListener('submit', e => {
+    e.preventDefault();
+    const sid = $('#f-scene').value;
+    if (mode === 'bulk') {
+      const lines = $('#f-bulk').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length) { $('#f-bulk').focus(); toast('請先貼上句子'); return; }
+      let o = nextOrder(sid), n = 0;
+      lines.forEach(ln => {
+        const parts = ln.split(/\s*[|｜\t]\s*/), en = (parts.shift() || '').trim();
+        if (!en) return;
+        D.phrases.push(normP({ id: uid('u'), sid, en, zh: parts.join(' ').trim(), note: '', star: false, order: o, t: now() }));
+        o += 10; n++;
+      });
+      save(); closeLayer(() => { render(); toast(`已加入 ${n} 句`); });
+      return;
+    }
+    const en = $('#f-en').value.trim();
+    if (!en) { $('#f-en').focus(); toast('請輸入英文句子'); return; }
+    const v = { en, zh: $('#f-zh').value.trim(), note: $('#f-note').value.trim(), star: $('#f-star').checked, sid, t: now() };
+    if (isNew) D.phrases.push(normP(Object.assign({ id: uid('u'), order: nextOrder(sid) }, v)));
+    else { if (sid !== p.sid) v.order = nextOrder(sid); Object.assign(p, v); }
+    save(); closeLayer(() => { render(); toast(isNew ? '已新增' : '已儲存'); });
+  });
+  const del = $('#f-del');
+  if (del) del.addEventListener('click', () => { if (sure(del, '再按一次，確定刪除')) closeLayer(() => removeItems([p])); });
+}
+
+function sceneSheet(sc) {
+  const isNew = !sc; let kind = sc ? sc.kind : 'flow';
+  openSheet(`<h2>${isNew ? '新增情境' : '情境設定'}</h2>
+  <form id="sf" novalidate>
+    <label class="fld"><span>情境名稱（中文）</span><input id="s-zh" value="${esc(sc ? sc.zh : '')}" placeholder="例如：電影討論" autocomplete="off"></label>
+    <label class="fld"><span>英文名稱（選填）</span><input id="s-en" value="${esc(sc ? sc.en : '')}" placeholder="Film discussion" lang="en" autocomplete="off"></label>
+    <label class="fld"><span>方塊裡的字（一個字）</span><input id="s-mark" value="${esc(sc ? sc.mark : '')}" maxlength="2" placeholder="影" autocomplete="off"></label>
+    <fieldset class="fld"><legend>放在哪一區</legend><div class="seg" id="s-kind" style="margin:0"><button type="button" data-k="flow" aria-pressed="${kind !== 'any'}">上課流程</button><button type="button" data-k="any" aria-pressed="${kind === 'any'}">隨時用</button></div></fieldset>
+    ${isNew ? '' : `<div class="fld"><span>在首頁的位置</span><div class="row" style="margin:0"><button class="btn ln" type="button" id="s-up">${I.up}往前</button><button class="btn ln" type="button" id="s-down">${I.down}往後</button></div></div>`}
+    <div class="row"><button class="btn pri" type="submit">儲存</button><button class="btn ln" type="button" data-close>取消</button>${isNew ? '' : '<button class="btn dg" type="button" id="s-del">刪除情境</button>'}</div>
+  </form>`, isNew ? '#s-zh' : null);
+  document.querySelectorAll('#s-kind button').forEach(b => b.addEventListener('click', () => {
+    kind = b.dataset.k;
+    document.querySelectorAll('#s-kind button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  }));
+  $('#sf').addEventListener('submit', e => {
+    e.preventDefault();
+    const zh = $('#s-zh').value.trim();
+    if (!zh) { $('#s-zh').focus(); toast('請輸入情境名稱'); return; }
+    const v = { zh, en: $('#s-en').value.trim(), mark: first($('#s-mark').value), kind, t: now() };
+    if (isNew) {
+      const s = normS(Object.assign({ id: uid('s'), order: D.scenes.reduce((m, x) => Math.max(m, x.order), 0) + 10 }, v));
+      D.scenes.push(s); save();
+      closeLayer(() => { S.pushed = true; go('scene-' + s.id); toast('已新增情境，開始加句子吧'); });
+    } else {
+      Object.assign(sc, v); save();
+      closeLayer(() => { render(); toast('已儲存'); });
+    }
+  });
+  if (isNew) return;
+  const mv = d => {
+    const all = scenes(), same = all.filter(x => x.kind === sc.kind), i = same.findIndex(x => x.id === sc.id), j = i + d;
+    if (j < 0 || j >= same.length) { toast(d < 0 ? '已經在最前面' : '已經在最後面'); return; }
+    [same[i], same[j]] = [same[j], same[i]];
+    let k = 0; all.map(x => x.kind === sc.kind ? same[k++] : x).forEach((x, n) => { x.order = (n + 1) * 10; });
+    sc.t = now(); save(); render(); toast(d < 0 ? '已往前移' : '已往後移');
+  };
+  $('#s-up').addEventListener('click', () => mv(-1));
+  $('#s-down').addEventListener('click', () => mv(1));
+  const del = $('#s-del');
+  del.addEventListener('click', () => {
+    const arr = D.phrases.filter(p => p.sid === sc.id);
+    if (sure(del, arr.length ? `連同 ${arr.length} 句一起刪除？再按一次` : '再按一次，確定刪除')) closeLayer(() => removeItems(arr, sc));
+  });
+}
+
+function settingsSheet() {
+  openSheet(`<h2>設定與備份</h2>
+  <label class="fld"><span>提詞模式字級：<output id="o-fs">${Math.round(P.fs * 100)}%</output></span><input type="range" id="set-fs" min="0.7" max="1.6" step="0.1" value="${P.fs}"></label>
+  <label class="chk"><input type="checkbox" id="set-zh"${P.zh ? ' checked' : ''}>提詞模式顯示中文</label>
+  <label class="fld say"><span>發音速度：<output id="o-rate">${P.rate}</output></span><input type="range" id="set-rate" min="0.6" max="1.2" step="0.05" value="${P.rate}"></label>
+  <h3>備份與搬家</h3>
+  <p class="hint" style="margin:0 0 12px">句子存在這支手機的瀏覽器裡，不會自動同步到別台裝置。換手機、換瀏覽器或清除網站資料前，請先匯出備份檔。</p>
+  <div class="row"><button class="btn ln" type="button" id="set-exp">匯出備份檔</button><button class="btn ln" type="button" id="set-imp">匯入備份檔</button><input type="file" id="set-file" accept=".json,application/json" hidden></div>
+  <div id="imp-box"></div>
+  <div class="row" style="margin-top:10px"><button class="btn ln" type="button" id="set-copy">複製全部句子（純文字）</button></div>
+  <textarea id="set-out" class="out" rows="6" readonly hidden aria-label="全部句子"></textarea>
+  <h3>加到手機主畫面</h3>
+  <p class="hint" style="margin:0">Android：Chrome 右上角「⋮」→「加到主畫面」或「安裝應用程式」。<br>iPhone：Safari 下方分享按鈕 →「加入主畫面」。</p>
+  <h3>還原</h3>
+  <button class="btn dg" type="button" id="set-reset" style="padding:0">恢復成預設句庫</button>
+  <div class="row" style="margin-top:20px"><button class="btn dark" type="button" data-close>完成</button></div>`);
+  $('#set-fs').addEventListener('input', e => { P.fs = +e.target.value; $('#o-fs').textContent = Math.round(P.fs * 100) + '%'; saveP(); });
+  $('#set-zh').addEventListener('change', e => { P.zh = e.target.checked; saveP(); });
+  $('#set-rate').addEventListener('input', e => { P.rate = +e.target.value; $('#o-rate').textContent = P.rate; saveP(); });
+  $('#set-rate').addEventListener('change', () => say('Let me say that again.'));
+  $('#set-exp').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ app: 'emi-prompt', saved: ymd(), scenes: D.scenes, phrases: D.phrases }, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `emi-prompt-backup-${ymd()}.json`;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast('已匯出，檔案在「下載」資料夾');
+  });
+  $('#set-imp').addEventListener('click', () => $('#set-file').click());
+  $('#set-file').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    let j = null; try { j = JSON.parse(await f.text()); } catch (err) {}
+    if (!j || !Array.isArray(j.scenes) || !Array.isArray(j.phrases)) { toast('這不是提詞 App 的備份檔'); return; }
+    const sc = j.scenes.filter(okItem).map(normS), ph = j.phrases.filter(okItem).map(normP);
+    $('#imp-box').innerHTML = `<div class="note">檔案裡有 ${sc.length} 個情境、${ph.length} 句。
+      <div class="row"><button class="btn pri" type="button" id="imp-merge">合併進來</button><button class="btn ln" type="button" id="imp-all">整個取代</button></div>
+      <p class="hint" style="margin:10px 0 0">合併：保留現在的句子，加入檔案裡沒有的；同一句以比較新的修改為準。取代：換成檔案裡的內容。</p></div>`;
+    $('#imp-merge').addEventListener('click', () => {
+      const up = (arr, items) => { const m = new Map(arr.map(x => [x.id, x])); let n = 0; items.forEach(x => { const cur = m.get(x.id); if (!cur) { arr.push(x); n++; } else if (x.t > cur.t) { Object.assign(cur, x); n++; } }); return n; };
+      const n1 = up(D.scenes, sc), n2 = up(D.phrases, ph);
+      save(); render(); $('#imp-box').innerHTML = ''; toast(`已合併：${n1} 個情境、${n2} 句有更新`);
+    });
+    const all = $('#imp-all');
+    all.addEventListener('click', () => {
+      if (!sure(all, '再按一次，確定取代')) return;
+      D = { seed: Math.max(num(j.seed, 0), DEF.version), scenes: sc, phrases: ph, gone: [] };
+      save(); render(); $('#imp-box').innerHTML = ''; toast('已換成備份檔的內容');
+    });
+  });
+  $('#set-copy').addEventListener('click', async () => {
+    const t = scenes().map(s => `【${s.zh}】${s.en ? ' ' + s.en : ''}\n` + natural(s.id).map(p => p.en + (p.zh ? ' | ' + p.zh : '')).join('\n')).join('\n\n');
+    try { await navigator.clipboard.writeText(t); toast('已複製，可以貼到記事本或文件'); }
+    catch (e) { const o = $('#set-out'); o.hidden = false; o.value = t; o.focus(); o.select(); toast('請長按文字框，手動複製'); }
+  });
+  const rs = $('#set-reset');
+  rs.addEventListener('click', () => {
+    if (!sure(rs, '會清掉你所有的修改，再按一次確定')) return;
+    D = fresh(); save();
+    closeLayer(() => { goHome(); toast('已恢復成預設句庫'); });
+  });
+}
+
+/* ---------- toast ---------- */
+let tt = 0;
+function toast(msg, act, fn) {
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(msg)}</span>` + (act ? `<button type="button">${esc(act)}</button>` : '');
+  t.hidden = false;
+  if (act) t.querySelector('button').addEventListener('click', () => { t.hidden = true; fn(); });
+  clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, act ? 6000 : 2400);
+}
+
+/* ---------- wiring ---------- */
+$('#grids').addEventListener('click', e => {
+  const t = e.target.closest('[data-sid]');
+  if (t) { S.pushed = true; go('scene-' + t.dataset.sid); return; }
+  if (e.target.closest('[data-act=newscene]')) sceneSheet();
+});
+$('#favBtn').addEventListener('click', () => { S.pushed = true; go('fav'); });
+$('#back').addEventListener('click', () => { if (S.pushed) history.back(); else goHome(); });
+$('#setBtn').addEventListener('click', settingsSheet);
+$('#q').addEventListener('input', e => { S.q = e.target.value; renderResults(); });
+$('#qx').addEventListener('click', () => { $('#q').value = ''; S.q = ''; renderResults(); $('#q').focus(); });
+$('#play').addEventListener('click', () => openPrompt(listOf(S.sid).map(p => p.id), 0, label()));
+$('#editBtn').addEventListener('click', () => { S.edit = !S.edit; render(); });
+$('#sceneBtn').addEventListener('click', () => { const sc = sceneOf(S.sid); if (sc) sceneSheet(sc); });
+$('#addBtn').addEventListener('click', () => phraseSheet(null));
+$('#pmClose').addEventListener('click', () => closeLayer());
+$('#pmPrev').addEventListener('click', () => jump(PM.i - 1));
+$('#pmNext').addEventListener('click', () => jump(PM.i + 1));
+$('#pmZh').addEventListener('click', () => { P.zh = !P.zh; saveP(); applyP(); });
+$('#pmMinus').addEventListener('click', () => { P.fs = Math.max(0.7, Math.round((P.fs - 0.1) * 10) / 10); saveP(); applyP(); });
+$('#pmPlus').addEventListener('click', () => { P.fs = Math.min(1.6, Math.round((P.fs + 0.1) * 10) / 10); saveP(); applyP(); });
+$('#pmSay').addEventListener('click', () => { const p = phr(PM.ids[PM.i]); if (p) say(p.en); });
+$('#pmStar').addEventListener('click', () => { const p = phr(PM.ids[PM.i]); if (p) toggleStar(p); });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && layers.length) { e.preventDefault(); closeLayer(); return; }
+  if ($('#pm').hidden) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); jump(PM.i + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); jump(PM.i - 1); }
+});
+route();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  const hadSW = !!navigator.serviceWorker.controller;
+  const showUpdate = () => { if (hadSW) document.getElementById('sw-update-banner').style.display = 'block'; };
+  navigator.serviceWorker.register('/sw.js').then(reg => {
+    setInterval(() => reg.update(), 30 * 60 * 1000);
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      if (w) w.addEventListener('statechange', () => { if (w.state === 'activated') showUpdate(); });
+    });
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'SW_UPDATED') showUpdate(); });
+}
+</script>
+</body>
+</html>
