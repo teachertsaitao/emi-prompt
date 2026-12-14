@@ -7,6 +7,7 @@
 - `index.html`：整個 App（介面、程式和預設句庫都在這一個檔案）
 - `manifest.json`、`sw.js`、`icon-192.png`、`icon-512.png`：PWA 設定，加到主畫面後可離線使用
 - `fonts/`：Carlito 字型（SIL Open Font License 1.1，授權見 `fonts/OFL.txt`）
+- `vendor/sortable.min.js`：SortableJS 1.15.7（MIT 授權），用來拖曳排序
 - `icon.svg`：圖示原始檔
 
 ## 資料存放

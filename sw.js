@@ -1,6 +1,6 @@
-// Build: 20261213195520
-const CACHE_NAME = 'emi-prompt-20261213195520';
-const ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png', '/fonts/carlito-400.woff2', '/fonts/carlito-700.woff2'];
+// Build: 20261214215414
+const CACHE_NAME = 'emi-prompt-20261214215414';
+const ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png', '/fonts/carlito-400.woff2', '/fonts/carlito-700.woff2', '/vendor/sortable.min.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)));
