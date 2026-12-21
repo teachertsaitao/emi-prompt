@@ -648,7 +648,7 @@ function removeItems(arr, scene) {
   if (scene) D.scenes = D.scenes.filter(s => s.id !== scene.id);
   const builtIn = new Set(DEF.phrases.map(x => x.id).concat(DEF.scenes.map(x => x.id)));
   D.gone.push(...[...ids].filter(x => builtIn.has(x))); if (scene && builtIn.has(scene.id)) D.gone.push(scene.id);
-  const t = now(); ids.forEach(id => { D.del[id] = t; }); if (scene) D.del[scene.id] = t;
+  const t = now(); arr.forEach(p => { if (p.sid !== MEMO) D.del[p.id] = t; }); if (scene) D.del[scene.id] = t;
   save(); render();
   toast(scene ? `已刪除「${scene.zh}」` : arr.length > 1 ? `已刪除 ${arr.length} 句` : '已刪除這句', '復原', () => {
     const t2 = now();
@@ -698,7 +698,7 @@ function sure(btn, text) { if (btn.dataset.sure) return true; btn.dataset.sure =
 function phraseSheet(p) {
   const isNew = !p, sid0 = p ? p.sid : (S.sid && S.sid !== 'fav' ? S.sid : (scenes()[0] || {}).id);
   if (!sid0) { toast('請先新增一個情境'); return; }
-  const opts = scenes().map(s => `<option value="${esc(s.id)}"${s.id === sid0 ? ' selected' : ''}>${esc(s.zh)}</option>`).join('') + `<option value="${MEMO}"${sid0 === MEMO ? ' selected' : ''}>備忘區（暫存）</option>`;
+  const opts = scenes().map(s => `<option value="${esc(s.id)}"${s.id === sid0 ? ' selected' : ''}>${esc(s.zh)}</option>`).join('') + (sid0 === MEMO ? `<option value="${MEMO}" selected>備忘區（只在這台）</option>` : '');
   openSheet(`<h2>${isNew ? '新增句子' : '編輯句子'}</h2>
   ${isNew ? '<div class="seg" role="group" aria-label="新增方式"><button type="button" data-m="one" aria-pressed="true">一句一句加</button><button type="button" data-m="bulk" aria-pressed="false">一次貼很多句</button></div>' : ''}
   <form id="pf" novalidate>
@@ -988,7 +988,7 @@ function addMemo(text) {
   items.forEach((it, i) => { const id = uid('m'); ids.add(id); D.phrases.push(normP({ id, sid: MEMO, en: it.en, zh: it.zh, note: it.note || '', star: false, order: base + i, ed: 1, t: now() })); });
   save(); render();
   toast(`已加入 ${items.length} 句備忘`, '復原', () => {
-    D.phrases = D.phrases.filter(p => !ids.has(p.id)); const t = now(); ids.forEach(id => { D.del[id] = t; }); save(); render();
+    D.phrases = D.phrases.filter(p => !ids.has(p.id)); save(); render();
     const el = $('#memoIn'); if (el) el.value = text;
     toast('已復原，原文放回輸入框，可以修改後再加入');
   });
@@ -1083,7 +1083,7 @@ let SY = load(SKEY);
 if (!SY || !SY.url || !SY.key) SY = null;
 let syBusy = false, syAgain = false, syPending = false, syTimer = 0, syFail = 0, metaN = [0, 0];
 const saveSY = () => { if (SY) store(SKEY, SY); else try { localStorage.removeItem(SKEY); } catch (e) {} };
-const payload = () => ({ scenes: D.scenes, phrases: D.phrases, del: D.del });
+const payload = () => ({ scenes: D.scenes, phrases: D.phrases.filter(p => p.sid !== MEMO), del: D.del });   // the memo area stays on this device
 function parseCode(txt) {
   const m = String(txt || '').match(/https?:\/\/\S+/);
   if (!m) return null;
@@ -1102,22 +1102,31 @@ async function syCall(body, c) {
   return j;
 }
 function applyRemote(data) {   // merge the cloud copy into what is here; keep the same objects so open sheets stay valid
-  const merged = pruneDel(mergeData(data, payload(), 0));
-  const byId = new Map([...D.scenes, ...D.phrases].map(x => [x.id, x]));
+  data = data || {};
+  const incoming = { scenes: data.scenes || [], phrases: (data.phrases || []).filter(p => p && p.sid !== MEMO), del: data.del || {} };
+  const merged = pruneDel(mergeData(incoming, payload(), 0));
+  const memo = D.phrases.filter(p => p.sid === MEMO);           // this device's memo area: never touched by the cloud
+  const byId = new Map([...D.scenes, ...D.phrases.filter(p => p.sid !== MEMO)].map(x => [x.id, x]));
   const keep = (arr, norm) => arr.filter(okItem).map(x => { const n = norm(x), cur = byId.get(n.id); if (cur) { Object.assign(cur, n); return cur; } return n; });
   D.scenes = keep(merged.scenes, normS);
-  D.phrases = keep(merged.phrases, normP);
+  const synced = keep(merged.phrases, normP), ids = new Set(synced.map(p => p.id));
+  D.phrases = synced.concat(memo.filter(p => !ids.has(p.id)));
   D.del = cleanDel(merged.del);
   const sids = new Set(D.scenes.map(x => x.id)), t = now(); let moved = false;
-  D.phrases.forEach(p => { if (p.sid !== MEMO && !sids.has(p.sid)) { p.sid = MEMO; p.star = false; p.t = t; moved = true; } });   // its scene was deleted elsewhere: keep it in the memo area
+  D.phrases.forEach(p => {   // its scene was deleted on another device: keep a copy in this device's memo area, drop it from the cloud
+    if (p.sid === MEMO || sids.has(p.sid)) return;
+    D.del[p.id] = t; p.id = uid('m'); p.sid = MEMO; p.star = false; p.order = -t; p.po = -t; p.t = t; moved = true;
+  });
   const builtIn = new Set(DEF.phrases.map(x => x.id).concat(DEF.scenes.map(x => x.id)));
   Object.keys(D.del).forEach(id => { if (builtIn.has(id) && !D.gone.includes(id)) D.gone.push(id); });
   const here = new Set([...D.scenes, ...D.phrases].map(x => x.id));
   D.gone = D.gone.filter(id => !here.has(id));
   return moved;
 }
+let sySent = '';   // what the synced data looked like after the last successful sync
 function markDirty() {
   if (!SY) return;
+  if (!D.rep && sySent && syncSig(payload()) === sySent) return;   // only the memo area changed
   syPending = true; clearTimeout(syTimer);
   syTimer = setTimeout(syncNow, 1500);
 }
@@ -1137,6 +1146,7 @@ async function syncNow(manual) {
     if (rep && D.rep === rep) delete D.rep;
     store(KEY, D);
     SY.last = Date.now(); SY.err = ''; SY.rev = j.rev; saveSY();
+    sySent = syncSig(payload());
     syFail = 0; ok = true;
     if (syncSig(payload()) !== before) render();
     if (before !== sent || moved) syAgain = true;   // changed here while the request was out: send that too
@@ -1179,7 +1189,7 @@ function renderSyBox() {
   const box = $('#sy-box');
   if (!box) return;
   if (!SY) {
-    box.innerHTML = `<p class="hint" style="margin:0 0 10px">每台裝置貼上同一個同步碼，句子、星號、排序、改過的橘色字和備忘區就會自動同步。字體大小這類顯示設定，每台各自分開。</p>
+    box.innerHTML = `<p class="hint" style="margin:0 0 10px">每台裝置貼上同一個同步碼，句子、星號、排序和改過的橘色字就會自動同步。備忘區和字體大小這類顯示設定，每台各自分開。</p>
     <label class="fld"><span>同步碼</span><input id="sy-code" placeholder="https://script.google.com/macros/s/…/exec?k=…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url"></label>
     <div class="row"><button class="btn pri" type="button" id="sy-on">開始同步</button><button class="btn ln" type="button" id="sy-paste">從剪貼簿貼上</button></div>`;
     if (!(navigator.clipboard && navigator.clipboard.readText)) $('#sy-paste').hidden = true;

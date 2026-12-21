@@ -1,5 +1,5 @@
-// Build: 20261222010322
-const CACHE_NAME = 'emi-prompt-20261222010322';
+// Build: 20261222012833
+const CACHE_NAME = 'emi-prompt-20261222012833';
 const ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png', '/fonts/carlito-400.woff2', '/fonts/carlito-700.woff2', '/vendor/sortable.min.js'];
 
 self.addEventListener('install', e => {
