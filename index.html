@@ -30,7 +30,7 @@ button:disabled{opacity:.35;cursor:default}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 [hidden]{display:none!important}
 .mk{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;background:#2563C9;color:#fff;font:700 19px/1 var(--fh);flex:none}
-.mk.any{background:#17807E}.mk.fav{background:#D9543A}
+.mk.any{background:#17807E}.mk.fav{background:#D9543A}.mk.memo{background:#F4F7FB;color:#16294A}
 .ib{display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0;border:0;border-radius:10px;background:transparent;color:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border:0;border-radius:12px;font-weight:700;font-size:16px}
 .btn svg{width:20px;height:20px}
@@ -72,6 +72,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .pill{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 16px 0 6px;border:0;border-radius:12px;background:rgba(244,247,251,.12);color:#F4F7FB;font-weight:700;font-size:16px}
 .pill .mk{width:34px;height:34px;font-size:17px}
 .pill em{font-style:normal;font-weight:400;color:#93A6C2}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
 .meta{margin:0;font-size:14px;color:#93A6C2}
 .wrap{max-width:1000px;margin:0 auto;padding:4px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
 .gh{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin:22px 0 10px;font-size:14px;font-weight:400;color:var(--mut)}
@@ -95,7 +96,10 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
       <button class="ib" id="qx" type="button" hidden aria-label="清除搜尋"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="hrow">
-      <button class="pill" id="favBtn" type="button"><span class="mk fav" aria-hidden="true">★</span>我的常用句<em id="favN"></em></button>
+      <div class="pills">
+        <button class="pill" id="favBtn" type="button"><span class="mk fav" aria-hidden="true">★</span>我的常用句<em id="favN"></em></button>
+        <button class="pill" id="memoBtn" type="button"><span class="mk memo" aria-hidden="true">備</span>備忘區<em id="memoN"></em></button>
+      </div>
       <p class="meta" id="meta"></p>
     </div>
   </div></div>
@@ -140,6 +144,20 @@ body:not(.can-say) .say{display:none!important}
 .sep{max-width:760px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left)) 6px;font-size:13px;font-weight:700;color:var(--mut);border-bottom:1px solid var(--line)}
 .sep span{margin-right:6px;color:var(--acc)}
 #results .list{border-top:1px solid var(--line)}
+.memo-box{background:var(--card);border-bottom:1px solid var(--line);padding:16px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
+.memo-paste{width:100%;max-width:360px;margin-bottom:4px}
+.memo-paste svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.memo-lrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 4px}
+.memo-lbl{font-size:14px;color:var(--mute)}
+.memo-lrow .dg{flex:none;padding:0 2px;min-height:40px;font-size:15px}
+.memo-in{display:flex;gap:8px;align-items:stretch}
+.memo-in textarea{flex:1;min-width:0;min-height:60px;padding:9px 12px;font-size:16px;line-height:1.45;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);resize:vertical}
+.memo-in .btn{flex:none;padding:0 16px}
+.memo-box .hint{margin:8px 0 4px}
+.hic svg{width:1.15em;height:1.15em;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.mvl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.mvb{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:15px;text-align:left}
+.mvb .mk{width:30px;height:30px;font-size:16px}
 .addbar{position:sticky;bottom:0;z-index:5;padding:16px max(16px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(to bottom,transparent,var(--bg) 40%)}
 .addbar .btn{display:flex;width:100%;max-width:760px;margin:0 auto}
 </style>
@@ -152,6 +170,12 @@ body:not(.can-say) .say{display:none!important}
       <button class="btn gst" id="sceneBtn" type="button" hidden>情境設定</button>
     </div>
     <p class="ehint" id="ehint" hidden>按住左邊的 ⋮⋮ 上下拖曳排序（有星號的固定在最上面），提詞模式會照這個順序播放；點鉛筆可以改字或刪除。</p>
+  </div></div>
+  <div class="memo-box" id="memoBox" hidden><div class="in">
+    <button class="btn pri memo-paste" id="memoPaste" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5h6v3H9z"/></svg>從剪貼簿貼上</button>
+    <div class="memo-lrow"><label class="memo-lbl" for="memoIn" id="memoLbl">或是貼在這裡，再按「加入」</label><button class="btn dg" id="memoClear" type="button">清空備忘區</button></div>
+    <div class="memo-in"><textarea id="memoIn" rows="2" placeholder="Please come back at 5:10.&#10;請在 5:10 回來。"></textarea><button class="btn ln" id="memoAdd" type="button">加入</button></div>
+    <p class="hint">AI 整段回覆也可以直接貼，App 會挑出英文句子和中文意思。用完按 <span class="hic" aria-hidden="true"></span> 移到正式情境，或按 ✕ 刪掉。</p>
   </div></div>
   <div id="list"></div>
   <div class="addbar" id="addBar"><button class="btn dark" id="addBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>新增句子</button></div>
@@ -306,10 +330,11 @@ const rank = () => new Map(scenes().map((s, i) => [s.id, i]));
 const byScene = r => (a, b) => (r.get(a.sid) ?? 999) - (r.get(b.sid) ?? 999) || byOrd(a, b);
 const mark = s => first(s.mark) || first(s.zh) || '?';
 const nextOrder = sid => D.phrases.filter(p => p.sid === sid).reduce((m, p) => Math.max(m, p.order), 0) + 10;
+const MEMO = '__memo';
 const pinned = (a, b) => (b.star - a.star) || (a.star && b.star ? a.po - b.po : 0) || byOrd(a, b);   // starred first, in the person's own pin order
 const nextPo = sid => D.phrases.filter(p => p.sid === sid && p.star).reduce((m, p) => Math.max(m, p.po), 0) + 10;
 function listOf(sid) {
-  if (sid === 'fav') { const r = rank(); return D.phrases.filter(p => p.star).sort((a, b) => (r.get(a.sid) ?? 999) - (r.get(b.sid) ?? 999) || a.po - b.po || byOrd(a, b)); }
+  if (sid === 'fav') { const r = rank(); return D.phrases.filter(p => p.star && p.sid !== MEMO).sort((a, b) => (r.get(a.sid) ?? 999) - (r.get(b.sid) ?? 999) || a.po - b.po || byOrd(a, b)); }
   return D.phrases.filter(p => p.sid === sid).sort(pinned);
 }
 const natural = sid => D.phrases.filter(p => p.sid === sid).sort(byOrd);
@@ -319,25 +344,31 @@ const I = {
   up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
   down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
   edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  move: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h6l2 2h9v9.5h-17z"/><path d="M10 14.5h6.5M13.5 11.5l3 3-3 3"/></svg>',
+  del: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   grip: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg>',
   plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
 };
 
 /* ---------- render ---------- */
 function row(p, showScene) {
-  const sc = showScene ? sceneOf(p.sid) : null;
+  const memo = p.sid === MEMO, sc = showScene ? (memo ? { zh: '備忘區' } : sceneOf(p.sid)) : null;
   return `<li class="ph" data-id="${esc(p.id)}">`
     + `<span class="grip ed" aria-hidden="true">${I.grip}</span>`
     + `<button class="pb" type="button" data-act="open">${sc ? `<span class="tag">${esc(sc.zh)}</span>` : ''}<span class="en" lang="en">${fmt(p.en, 'en')}</span>${p.zh ? `<span class="zh">${fmt(p.zh, 'zh')}</span>` : ''}${p.note ? `<span class="nt">${esc(p.note)}</span>` : ''}</button>`
-    + `<span class="tl vw"><button class="ib st" type="button" data-act="star" aria-pressed="${p.star}" aria-label="${p.star ? '移出常用' : '加入常用'}">${I.star}</button><button class="ib say" type="button" data-act="say" aria-label="播放發音">${I.say}</button></span>`
+    + (memo
+      ? `<span class="tl vw"><button class="ib say" type="button" data-act="say" aria-label="播放發音">${I.say}</button><button class="ib" type="button" data-act="tomove" aria-label="移到正式情境">${I.move}</button><button class="ib" type="button" data-act="del" aria-label="刪除這句">${I.del}</button></span>`
+      : `<span class="tl vw"><button class="ib st" type="button" data-act="star" aria-pressed="${p.star}" aria-label="${p.star ? '移出常用' : '加入常用'}">${I.star}</button><button class="ib say" type="button" data-act="say" aria-label="播放發音">${I.say}</button></span>`)
     + `<span class="tl ed"><button class="ib" type="button" data-act="edit" aria-label="編輯這句">${I.edit}</button></span>`
     + `</li>`;
 }
 function renderHome() {
   const sc = scenes(), cnt = {};
   D.phrases.forEach(p => { cnt[p.sid] = (cnt[p.sid] || 0) + 1; });
-  $('#favN').textContent = D.phrases.filter(p => p.star).length + ' 句';
-  $('#meta').textContent = `共 ${D.phrases.length} 句・${sc.length} 個情境`;
+  const memoN = D.phrases.filter(p => p.sid === MEMO).length;
+  $('#favN').textContent = D.phrases.filter(p => p.star && p.sid !== MEMO).length + ' 句';
+  $('#memoN').textContent = memoN + ' 句';
+  $('#meta').textContent = `共 ${D.phrases.length - memoN} 句・${sc.length} 個情境`;
   const tile = s => `<button class="tile" type="button" data-sid="${esc(s.id)}"><span class="hd"><span class="mk${s.kind === 'any' ? ' any' : ''}" aria-hidden="true">${esc(mark(s))}</span><em>${cnt[s.id] || 0} 句</em></span><b>${esc(s.zh)}</b>${s.en ? `<small lang="en">${esc(s.en)}</small>` : ''}</button>`;
   const flow = sc.filter(s => s.kind !== 'any'), any = sc.filter(s => s.kind === 'any');
   let h = sc.length ? '' : '<p class="empty">還沒有任何情境，按下面的按鈕新增一個。</p>';
@@ -358,23 +389,25 @@ function renderResults() {
     : `<p class="empty">找不到「${esc(S.q.trim())}」，換個中文或英文關鍵字試試。</p>`;
 }
 function renderScene() {
-  const fav = S.sid === 'fav', sc = fav ? null : sceneOf(S.sid);
-  if (!fav && !sc) { goHome(); return; }
+  const fav = S.sid === 'fav', memo = S.sid === MEMO, sc = (fav || memo) ? null : sceneOf(S.sid);
+  if (!fav && !memo && !sc) { goHome(); return; }
   const list = listOf(S.sid);
-  $('#ttl').innerHTML = fav
-    ? '<span class="mk fav" aria-hidden="true">★</span><span>我的常用句</span>'
+  $('#ttl').innerHTML = fav ? '<span class="mk fav" aria-hidden="true">★</span><span>我的常用句</span>'
+    : memo ? '<span class="mk memo" aria-hidden="true">備</span><span>備忘區</span>'
     : `<span class="mk${sc.kind === 'any' ? ' any' : ''}" aria-hidden="true">${esc(mark(sc))}</span><span>${esc(sc.zh)}</span>`;
-  $('#sen').textContent = fav ? 'My favorites' : (sc.en || '自訂情境');
+  $('#sen').textContent = fav ? 'My favorites' : memo ? 'Quick notes・暫存' : (sc.en || '自訂情境');
   $('#scount').textContent = list.length + ' 句';
   $('#play').disabled = !list.length;
   $('#editBtn').hidden = fav;
   $('#editBtn').setAttribute('aria-pressed', S.edit);
-  $('#sceneBtn').hidden = fav || !S.edit;
+  $('#sceneBtn').hidden = fav || memo || !S.edit;
+  $('#memoBox').hidden = !memo;
   $('#ehint').hidden = !S.edit;
-  $('#addBar').hidden = fav;
-  const pins = fav ? [] : list.filter(p => p.star), rest = fav ? list : list.filter(p => !p.star);
+  $('#ehint').textContent = memo ? '按住左邊的 ⋮⋮ 上下拖曳排序；點鉛筆可以改字、換到正式情境，或刪除。' : '按住左邊的 ⋮⋮ 上下拖曳排序（有星號的固定在最上面），提詞模式會照這個順序播放；點鉛筆可以改字或刪除。';
+  $('#addBar').hidden = fav || memo;
+  const pins = (fav || memo) ? [] : list.filter(p => p.star), rest = (fav || memo) ? list : list.filter(p => !p.star);
   let h = '';
-  if (!list.length) h = `<p class="empty">${fav ? '點句子右邊的星號，就會收進這裡。' : '這個情境還沒有句子，按下方「新增句子」開始。'}</p>`;
+  if (!list.length) h = `<p class="empty">${fav ? '點句子右邊的星號，就會收進這裡。' : memo ? '備忘區是空的。把 AI 翻好的句子貼在上面，上課時就能直接用。' : '這個情境還沒有句子，按下方「新增句子」開始。'}</p>`;
   if (pins.length) h += `<p class="sep"><span>★</span>常用・已置頂</p><ol class="list grp" data-g="pin">${pins.map(p => row(p, false)).join('')}</ol>`;
   if (rest.length) h += (pins.length ? '<p class="sep">其他句子</p>' : '') + `<ol class="list grp" data-g="rest">${rest.map(p => row(p, fav)).join('')}</ol>`;
   $('#list').innerHTML = h;
@@ -425,6 +458,7 @@ function keepFocus(fn, flash) {
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h === 'fav') { S.view = 'scene'; S.sid = 'fav'; }
+  else if (h === 'memo') { S.view = 'scene'; S.sid = MEMO; }
   else if (h.startsWith('scene-') && sceneOf(h.slice(6))) { S.view = 'scene'; S.sid = h.slice(6); }
   else { S.view = 'home'; S.sid = null; S.pushed = false; }
   S.edit = false;
@@ -549,6 +583,7 @@ function hush() { try { if (canSay) speechSynthesis.cancel(); } catch (e) {} }
 function label() {
   if (S.view === 'home') return `搜尋：${S.q.trim()}`;
   if (S.sid === 'fav') return '我的常用句';
+  if (S.sid === MEMO) return '備忘區';
   const sc = sceneOf(S.sid); return sc ? sc.zh : '';
 }
 function toggleStar(p) {
@@ -597,9 +632,10 @@ function removeItems(arr, scene) {
   const ids = new Set(arr.map(p => p.id));
   D.phrases = D.phrases.filter(p => !ids.has(p.id));
   if (scene) D.scenes = D.scenes.filter(s => s.id !== scene.id);
-  D.gone.push(...ids); if (scene) D.gone.push(scene.id);
+  const builtIn = new Set(DEF.phrases.map(x => x.id).concat(DEF.scenes.map(x => x.id)));
+  D.gone.push(...[...ids].filter(x => builtIn.has(x))); if (scene && builtIn.has(scene.id)) D.gone.push(scene.id);
   save(); render();
-  toast(scene ? `已刪除「${scene.zh}」` : '已刪除這句', '復原', () => {
+  toast(scene ? `已刪除「${scene.zh}」` : arr.length > 1 ? `已刪除 ${arr.length} 句` : '已刪除這句', '復原', () => {
     if (scene && !sceneOf(scene.id)) D.scenes.push(scene);
     arr.forEach(p => { if (!phr(p.id)) D.phrases.push(p); });
     const back = new Set([...ids, scene ? scene.id : '']);
@@ -620,6 +656,8 @@ document.addEventListener('click', e => {
   else if (a === 'star') toggleStar(p);
   else if (a === 'say') say(p.en);
   else if (a === 'edit') phraseSheet(p);
+  else if (a === 'tomove') moveSheet(p);
+  else if (a === 'del') removeItems([p]);
 });
 
 /* ---------- sheets ---------- */
@@ -643,7 +681,7 @@ function sure(btn, text) { if (btn.dataset.sure) return true; btn.dataset.sure =
 function phraseSheet(p) {
   const isNew = !p, sid0 = p ? p.sid : (S.sid && S.sid !== 'fav' ? S.sid : (scenes()[0] || {}).id);
   if (!sid0) { toast('請先新增一個情境'); return; }
-  const opts = scenes().map(s => `<option value="${esc(s.id)}"${s.id === sid0 ? ' selected' : ''}>${esc(s.zh)}</option>`).join('');
+  const opts = scenes().map(s => `<option value="${esc(s.id)}"${s.id === sid0 ? ' selected' : ''}>${esc(s.zh)}</option>`).join('') + `<option value="${MEMO}"${sid0 === MEMO ? ' selected' : ''}>備忘區（暫存）</option>`;
   openSheet(`<h2>${isNew ? '新增句子' : '編輯句子'}</h2>
   ${isNew ? '<div class="seg" role="group" aria-label="新增方式"><button type="button" data-m="one" aria-pressed="true">一句一句加</button><button type="button" data-m="bulk" aria-pressed="false">一次貼很多句</button></div>' : ''}
   <form id="pf" novalidate>
@@ -652,7 +690,7 @@ function phraseSheet(p) {
       <p class="hint">上課時要換掉的字用 [ ] 框起來，例如 Group [7]，畫面上會標成陶土紅。</p>
       <label class="fld"><span>中文意思</span><input id="f-zh" value="${esc(p ? p.zh : '')}" placeholder="你們有［十］分鐘。" autocomplete="off"></label>
       <label class="fld"><span>小提醒（選填）</span><input id="f-note" value="${esc(p ? p.note : '')}" placeholder="例如：說完停三秒" autocomplete="off"></label>
-      <label class="chk"><input type="checkbox" id="f-star"${p && p.star ? ' checked' : ''}>加入我的常用句</label>
+      <label class="chk" id="f-starw"${sid0 === MEMO ? ' hidden' : ''}><input type="checkbox" id="f-star"${p && p.star ? ' checked' : ''}>加入我的常用句</label>
     </div>
     ${isNew ? `<div id="m-bulk" hidden>
       <label class="fld"><span>一行一句，英文和中文中間用 | 隔開</span><textarea id="f-bulk" rows="8" lang="en" placeholder="Please come to the front. | 請到前面來。&#10;You have [ten] minutes. | 你們有［十］分鐘。"></textarea></label>
@@ -662,6 +700,7 @@ function phraseSheet(p) {
     <div class="row"><button class="btn pri" type="submit">儲存</button><button class="btn ln" type="button" data-close>取消</button>${isNew ? '' : '<button class="btn dg" type="button" id="f-del">刪除這句</button>'}</div>
   </form>`, isNew ? '#f-en' : null);
   let mode = 'one';
+  $('#f-scene').addEventListener('change', () => { $('#f-starw').hidden = $('#f-scene').value === MEMO; });
   document.querySelectorAll('#sheet [data-m]').forEach(b => b.addEventListener('click', () => {
     mode = b.dataset.m;
     document.querySelectorAll('#sheet [data-m]').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -686,7 +725,7 @@ function phraseSheet(p) {
     }
     const en = $('#f-en').value.trim();
     if (!en) { $('#f-en').focus(); toast('請輸入英文句子'); return; }
-    const v = { en, zh: $('#f-zh').value.trim(), note: $('#f-note').value.trim(), star: $('#f-star').checked, sid, ed: 1, t: now() };
+    const v = { en, zh: $('#f-zh').value.trim(), note: $('#f-note').value.trim(), star: sid !== MEMO && $('#f-star').checked, sid, ed: 1, t: now() };
     if (isNew) { const o = nextOrder(sid); D.phrases.push(normP(Object.assign({ id: uid('u'), order: o, po: v.star ? nextPo(sid) : o }, v))); }
     else {
       if (sid !== p.sid) v.order = nextOrder(sid);
@@ -796,7 +835,8 @@ function settingsSheet() {
     });
   });
   $('#set-copy').addEventListener('click', async () => {
-    const t = scenes().map(s => `【${s.zh}】${s.en ? ' ' + s.en : ''}\n` + natural(s.id).map(p => p.en + (p.zh ? ' | ' + p.zh : '')).join('\n')).join('\n\n');
+    const memoTxt = listOf(MEMO).map(p => p.en + (p.zh ? ' | ' + p.zh : '')).join('\n');
+    const t = scenes().map(s => `【${s.zh}】${s.en ? ' ' + s.en : ''}\n` + natural(s.id).map(p => p.en + (p.zh ? ' | ' + p.zh : '')).join('\n')).join('\n\n') + (memoTxt ? `\n\n【備忘區】\n${memoTxt}` : '');
     try { await navigator.clipboard.writeText(t); toast('已複製，可以貼到記事本或文件'); }
     catch (e) { const o = $('#set-out'); o.hidden = false; o.value = t; o.focus(); o.select(); toast('請長按文字框，手動複製'); }
   });
@@ -807,6 +847,157 @@ function settingsSheet() {
     closeLayer(() => { goHome(); toast('已恢復成預設句庫'); });
   });
 }
+
+/* ---------- memo area ---------- */
+/* Memo-area parser: turns text pasted from an AI chat into {en, zh, note} items.
+   build.py inlines this file into index.html (between the MEMO-PARSE markers). */
+function parseMemo(text) {
+  const CJK = /[\u3400-\u9fff\uf900-\ufaff]/, CJKg = /[\u3400-\u9fff\uf900-\ufaff]/g;
+  const nC = x => (x.match(CJKg) || []).length;
+  const nW = x => (x.match(/[A-Za-z]+(?:['’][A-Za-z]+)*/g) || []).length;
+  const PAIRS = { '(': ')', '（': '）', '「': '」', '『': '』', '“': '”', '《': '》', '【': '】' };
+  const CLOSE = { ')': '(', '）': '（', '」': '「', '』': '『', '”': '“', '》': '《', '】': '【' };
+  const unwrap = x => {
+    let s = String(x).trim(), prev;
+    do {
+      prev = s;
+      const a = s[0], z = s[s.length - 1];
+      if (s.length > 1 && (a === '"' || a === "'" || a === '‘') && z === (a === '‘' ? '’' : a) && (a !== '"' || !s.slice(1, -1).includes('"'))) s = s.slice(1, -1).trim();
+      else if (s.length > 1 && PAIRS[a] === z && !s.slice(1, -1).includes(z)) s = s.slice(1, -1).trim();
+      const e = s[s.length - 1];
+      if (CLOSE[e] && !s.includes(CLOSE[e])) s = s.slice(0, -1).trim();
+      const b = s[0];
+      if (PAIRS[b] && !s.slice(1).includes(PAIRS[b])) s = s.slice(1).trim();
+    } while (s && s !== prev);
+    return s;
+  };
+  const trimSep = x => unwrap(String(x)
+    .replace(/^[\s/／|｜→⇒➜=:：\-–—>~～]+/, '')
+    .replace(/[\s/／|｜→⇒➜=:：\-–—>~～(（「『“"'‘]+$/, ''));
+  const fin = x => unwrap(x).replace(/\s+/g, ' ').trim();
+  const endsZh = x => /[\u3400-\u9fff\uf900-\ufaff\u3000-\u303f\uff01-\uff0f\uff1a-\uff20」』）”》】]$/.test(x.trim());
+  const LABEL = /^(?:中文意思|中文意涵|中文翻譯|中文|中譯|英文|英譯|翻譯|譯文|意思|例句|範例|English|Chinese|Translation|Example|EN|ZH)\s*[:：]\s*/i;
+  const NOTE = /^(?:說明|註|備註|提示|小提醒|用法|使用時機|情境|語氣|解說|Notes?|Tips?)\s*[:：]\s*/i;
+  const HEAD = /^(?:選項|說法|版本|方案|Option|Version|Choice|Alternative)\s*[A-Za-z0-9一二三四五六七八九十]{0,3}\s*(?:[(（:：、.\-–—]|$)/i;
+  const FILLER = /^(?:sure|of course|certainly|absolutely|no problem|okay|ok|好的|當然|沒問題|可以)[!！.。,，~～]*$/i;
+  const clean = raw => {
+    let s = String(raw).replace(/\u00a0/g, ' ').replace(/\*\*|__|~~|[*`]/g, '').trim();
+    s = s.replace(/^#{1,6}\s*/, '');
+    s = s.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+|[\p{Extended_Pictographic}\uFE0F\u200D\s]+$/gu, '');
+    s = s.replace(/^(?:[-•·▪◦●○■□➤➢▶►>]+\s*|\(?\d{1,2}(?:[.)](?=\s)|[、．）])\s*|[A-Za-z][.)](?=\s)\s*)/, '');
+    return s.trim();
+  };
+
+  const lines = String(text).split(/\r?\n/).map(clean).filter(Boolean);
+  const multi = lines.length > 1, toks = [];
+  lines.forEach(line => {
+    let s = line;
+    if (!CJK.test(s) && !/[A-Za-z]/.test(s)) return;                  // separators, numbers only
+    const hd = HEAD.exec(s);
+    if (hd) { const rest = s.slice(hd[0].length).trim(); if (nW(rest) >= 2 && !/[:：]$/.test(rest)) s = rest; else return; }
+    if (multi && (/[:：]$/.test(s) || FILLER.test(s))) return;           // "Here are a few ways to say it:" / "Sure!"
+    const nt = NOTE.exec(s);
+    if (nt) { const v = s.slice(nt[0].length).trim(); if (v) toks.push({ t: 'note', v }); return; }
+    s = s.replace(LABEL, '').trim();
+    if (!s) return;
+    const wrapped = /^[(（][\s\S]*[)）]$/.test(s);
+    if (/[|｜\t]/.test(s)) {                                             // "English | 中文" or a table row
+      const parts = s.split(/\s*[|｜\t]\s*/).map(fin).filter(p => p && (CJK.test(p) || /[A-Za-z]/.test(p)));
+      if (parts.length >= 2) {
+        if (parts.some(p => /^(?:english|英文|en|中文|chinese|zh|情境|scene|說明|notes?|用法)$/i.test(p))) return;
+        let ei = -1, best = 0;
+        parts.forEach((p, i) => { if (!nC(p) && nW(p) > best) { best = nW(p); ei = i; } });
+        if (ei >= 0) {
+          const after = parts[ei + 1], zh = after && nC(after) ? after : (parts.find(p => nC(p) && nC(p) >= nW(p)) || '');
+          toks.push({ t: 'pair', en: parts[ei], zh });
+          return;
+        }
+      }
+    }
+    const c = nC(s), w = nW(s);
+    if (c && w) {                                                         // English and Chinese on one line
+      const iC = s.search(CJK), iL = s.search(/[A-Za-z]/);
+      if (iL < iC) {
+        const en = trimSep(s.slice(0, iC)), zh = trimSep(s.slice(iC));
+        if (en && zh && nW(en) >= 1 && endsZh(zh) && nW(zh) * 2 <= nC(zh)) { toks.push({ t: 'pair', en, zh }); return; }
+      } else {
+        const m = s.match(/^([\s\S]*[\u3400-\u9fff\uf900-\ufaff][\u3000-\u303f\uff01-\uff0f\uff1a-\uff20」』）”》】]*)([\s\S]*)$/);
+        if (m) {
+          const zh = trimSep(m[1]), en = trimSep(m[2]);
+          const cut = /[。！？；…!?.]\s*$/.test(m[1].trim()) || /^\s*[/／|｜→⇒➜=\-–—]/.test(m[2]) || (nW(en) >= 2 && /^[A-Z"“'‘(]/.test(en));
+          if (en && zh && !nC(en) && nW(en) >= 1 && cut) { toks.push({ t: 'pair', en, zh }); return; }
+        }
+      }
+    }
+    if (!c) toks.push({ t: wrapped && w <= 3 && multi ? 'note' : 'en', v: fin(s) });
+    else if (!w || c >= w) toks.push({ t: 'zh', v: fin(s), wrapped });
+    else toks.push({ t: 'en', v: fin(s) });
+  });
+
+  const out = [], seq = toks.filter(x => x.t === 'en' || x.t === 'zh');
+  const zhFirst = seq.length >= 2 && seq.length % 2 === 0 && seq.every((x, i) => x.t === (i % 2 ? 'en' : 'zh'));
+  let pend = '';
+  toks.forEach(x => {
+    const last = out[out.length - 1];
+    if (x.t === 'pair') out.push({ en: x.en, zh: x.zh, note: '' });
+    else if (x.t === 'en') { out.push({ en: x.v, zh: zhFirst ? pend : '', note: '' }); pend = ''; }
+    else if (x.t === 'zh') {
+      if (zhFirst) pend = x.v;
+      else if (last && !last.zh) last.zh = x.v;
+      else if (last && !last.note && x.v.length <= 30) last.note = x.v;
+    } else if (x.t === 'note' && last && !last.note) last.note = x.v.slice(0, 60);
+  });
+  const res = out.map(o => ({ en: fin(o.en), zh: fin(o.zh), note: fin(o.note) })).filter(o => o.en);
+  if (!res.length) {
+    const all = String(text).split(/\r?\n/).map(x => x.trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+    if (all) res.push({ en: all, zh: '', note: '' });
+  }
+  return res;
+}
+
+function addMemo(text) {
+  const items = parseMemo(text);
+  if (!items.length) { toast('沒有讀到可以加入的句子'); return 0; }
+  const base = -Date.now(), ids = new Set();
+  items.forEach((it, i) => { const id = uid('m'); ids.add(id); D.phrases.push(normP({ id, sid: MEMO, en: it.en, zh: it.zh, note: it.note || '', star: false, order: base + i, ed: 1, t: now() })); });
+  save(); render();
+  toast(`已加入 ${items.length} 句備忘`, '復原', () => {
+    D.phrases = D.phrases.filter(p => !ids.has(p.id)); save(); render();
+    const el = $('#memoIn'); if (el) el.value = text;
+    toast('已復原，原文放回輸入框，可以修改後再加入');
+  });
+  return items.length;
+}
+function moveSheet(p) {
+  openSheet(`<h2>移到哪個情境？</h2>
+  <p class="note" style="margin:0 0 14px">${fmt(p.en)}</p>
+  <div class="mvl">${scenes().map(s => `<button class="mvb" type="button" data-to="${esc(s.id)}"><span class="mk${s.kind === 'any' ? ' any' : ''}" aria-hidden="true">${esc(mark(s))}</span>${esc(s.zh)}</button>`).join('')}</div>
+  <div class="row" style="margin-top:14px"><button class="btn ln" type="button" data-close>取消</button></div>`);
+  document.querySelectorAll('#sheet [data-to]').forEach(b => b.addEventListener('click', () => {
+    const sc = sceneOf(b.dataset.to); if (!sc) return;
+    const o = nextOrder(sc.id);
+    p.sid = sc.id; p.order = o; p.po = o; p.star = false; p.t = now(); save();
+    closeLayer(() => { render(); toast(`已移到「${sc.zh}」`); });
+  }));
+}
+$('#memoBox .hic').innerHTML = I.move;
+$('#memoBtn').addEventListener('click', () => { S.pushed = true; go('memo'); });
+$('#memoAdd').addEventListener('click', () => { const el = $('#memoIn'); if (!el.value.trim()) { el.focus(); toast('先貼上句子'); return; } if (addMemo(el.value)) el.value = ''; });
+if (!(navigator.clipboard && navigator.clipboard.readText)) { $('#memoPaste').hidden = true; $('#memoLbl').textContent = '把句子貼在這裡，再按「加入」'; }
+$('#memoPaste').addEventListener('click', async () => {
+  let t = '';
+  try { t = await navigator.clipboard.readText(); } catch (e) { $('#memoIn').focus(); toast('請長按輸入框，選「貼上」'); return; }
+  if (!t.trim()) { toast('剪貼簿是空的'); return; }
+  addMemo(t);
+});
+$('#memoClear').addEventListener('click', () => {
+  const arr = D.phrases.filter(p => p.sid === MEMO);
+  if (!arr.length) { toast('備忘區已經是空的'); return; }
+  const b = $('#memoClear');
+  if (!sure(b, `再按一次，清空 ${arr.length} 句`)) { clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = '清空備忘區'; delete b.dataset.sure; }, 4000); return; }
+  clearTimeout(b._t); b.textContent = '清空備忘區'; delete b.dataset.sure;
+  removeItems(arr);
+});
 
 /* ---------- toast ---------- */
 let tt = 0;
